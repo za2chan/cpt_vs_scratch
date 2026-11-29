@@ -12,6 +12,11 @@ large_f0.125_cpt_lr3e-4_s0,0.125,cpt,3e-4,0,stable,7200,0.2270769612086749
 large_f0.125_cpt_lr3e-4_s0,0.125,cpt,3e-4,0,stable,14400,0.22367582834417235
 large_f0.125_cpt_lr3e-4_s0,0.125,cpt,3e-4,0,stable,28800,0.2216550178725094
 large_f0.125_scratch_lr3e-4_s0,0.125,scratch,3e-4,0,decay_N001000,1000,0.269702681093895
+large_f0.125_scratch_lr3e-4_s0,0.125,scratch,3e-4,0,decay_N002000,2000,0.2575867888193772
+large_f0.125_scratch_lr3e-4_s0,0.125,scratch,3e-4,0,decay_N004000,4000,0.26059426626810345
+large_f0.125_scratch_lr3e-4_s0,0.125,scratch,3e-4,0,decay_N008000,8000,0.2537540330186406
+large_f0.125_scratch_lr3e-4_s0,0.125,scratch,3e-4,0,decay_N016000,16000,0.23693910258030376
+large_f0.125_scratch_lr3e-4_s0,0.125,scratch,3e-4,0,decay_N032000,32000,0.22727234743022554
 large_f0.125_scratch_lr3e-4_s0,0.125,scratch,3e-4,0,stable,900,0.27745214313413086
 large_f0.125_scratch_lr3e-4_s0,0.125,scratch,3e-4,0,stable,1800,0.2646122458060161
 large_f0.125_scratch_lr3e-4_s0,0.125,scratch,3e-4,0,stable,3600,0.2697995064403621
