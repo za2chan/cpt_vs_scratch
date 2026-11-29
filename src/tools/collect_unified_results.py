@@ -434,6 +434,159 @@ def collect_rq1_small() -> pd.DataFrame:
     return df
 
 
+def _score_tc_fw_legacy(pred: np.ndarray, y_tc: np.ndarray, fidx_tc: np.ndarray, n_files: int, cnt: np.ndarray) -> float:
+    cell = fidx_tc * 9 + y_tc * 3 + pred.astype(np.int64)
+    pb = np.bincount(cell, minlength=n_files * 9).reshape(n_files, 9).astype(np.float64)
+    agg = (pb / cnt[:, None]).sum(0).reshape(3, 3)
+    tp = np.diag(agg)
+    fp, fn = agg.sum(0) - tp, agg.sum(1) - tp
+    den = 2 * tp + fp + fn
+    f1 = np.divide(2 * tp, den, out=np.zeros_like(tp), where=den > 0)
+    return float(f1.mean())
+
+
+def collect_rq1_small_data_scaling_125() -> pd.DataFrame:
+    ds_root = PRJ / "cpt_vs_scratch/data_scaling_125"
+    res_root = ds_root / "results"
+    eval_main = res_root / "eval_main"
+    eval_ext = res_root / "eval_ext"
+    mcm_res = res_root / "mcm_res"
+    rows = []
+
+    tc_meta_path = PRJ / "cpt_vs_scratch/report/id_ood/test_meta/turning_chatter.npz"
+    tc_meta = None
+    if tc_meta_path.exists():
+        meta = np.load(tc_meta_path)
+        y_tc = meta["test_label"].astype(np.int64)
+        run_tc = meta["test_run"].astype(np.int64)
+        files_tc, fidx_tc = np.unique(run_tc, return_inverse=True)
+        tc_meta = (y_tc, fidx_tc, len(files_tc), np.bincount(fidx_tc).astype(np.float64))
+
+    labels = sorted(
+        d.name for d in eval_main.iterdir()
+        if d.is_dir() and d.name.startswith("f0.125_")
+    ) if eval_main.exists() else []
+
+    for lab in labels:
+        m = re.match(r"f([0-9.]+)_(A1|A2)_s(\d+)_N(\d+)$", lab)
+        if not m:
+            continue
+        meta_cols = {
+            "data_frac": float(m.group(1)),
+            "arm": "cpt" if m.group(2) == "A1" else "scratch",
+            "arm_code": m.group(2),
+            "lr": "1e-3",
+            "train_seed": int(m.group(3)),
+            "steps": int(m.group(4)),
+        }
+        # 5 Table 7 tasks (3 head seeds: 42, 43, 44)
+        for task, kind, mkey, direction in TABLE7_TASKS:
+            vals = []
+            for seed in (42, 43, 44):
+                f = eval_main / lab / f"seed_{seed}" / task / "results.json"
+                if f.exists():
+                    vals.append(_extract_metric(json.loads(f.read_text()), mkey))
+            if vals:
+                rows.append({
+                    "label": lab,
+                    "size": "small",
+                    **meta_cols,
+                    "task": task,
+                    "metric_name": mkey,
+                    "direction": direction,
+                    "mean": float(np.mean(vals)),
+                    "sd": float(np.std(vals, ddof=1)) if len(vals) > 1 else np.nan,
+                    "n_eval_units": len(vals),
+                    "protocol": "table7_linear_3seeds",
+                    "source": "data_scaling_125/eval_main",
+                })
+        # Turning Chatter (legacy Table-7 eval_ext; NOT Q2 nested CV!)
+        if tc_meta is not None and (eval_ext / lab).exists():
+            y_tc, fidx_tc, n_files, cnt = tc_meta
+            vals = []
+            for seed in (42, 43, 44):
+                pf = eval_ext / lab / f"seed_{seed}/turning_chatter/predictions.npy"
+                if pf.exists():
+                    vals.append(_score_tc_fw_legacy(np.load(pf), y_tc, fidx_tc, n_files, cnt))
+            if vals:
+                rows.append({
+                    "label": lab,
+                    "size": "small",
+                    **meta_cols,
+                    "task": "turning_chatter",
+                    "metric_name": "chunk_fw_legacy",
+                    "direction": "up",
+                    "mean": float(np.mean(vals)),
+                    "sd": float(np.std(vals, ddof=1)) if len(vals) > 1 else np.nan,
+                    "n_eval_units": len(vals),
+                    "protocol": "table7_turning_chatter_legacy",
+                    "source": "data_scaling_125/eval_ext",
+                })
+        # McMaster LOCO Ridge
+        mf = mcm_res / f"{lab}.json"
+        if mf.exists():
+            md = json.loads(mf.read_text())
+            cell_maes = [float(v["test_mae"]) for v in md.get("cells", {}).values()]
+            rows.append({
+                "label": lab,
+                "size": "small",
+                **meta_cols,
+                "task": "mcmaster",
+                "metric_name": "cell_macro_mae",
+                "direction": "down",
+                "mean": float(md["cell_macro_mae"]),
+                "sd": float(np.std(cell_maes, ddof=1)) if len(cell_maes) > 1 else np.nan,
+                "n_eval_units": len(cell_maes) or 3,
+                "protocol": "mcmaster_loco_ridge",
+                "source": "data_scaling_125/mcm_res",
+            })
+
+    df = pd.DataFrame(rows).sort_values(["arm", "train_seed", "steps", "task"]).reset_index(drop=True)
+    df.to_csv(OUT / "rq1_small_data_scaling_125_per_checkpoint_7tasks.csv", index=False)
+
+    # Save per-seed val loss & section summaries under results/rq1_small/data_scaling_125/
+    sec_out = REPO / "results/rq1_small/data_scaling_125"
+    sec_out.mkdir(parents=True, exist_ok=True)
+    vrows = []
+    runs_dir = ds_root / "runs"
+    if runs_dir.exists():
+        for rdir in sorted(runs_dir.iterdir()):
+            vf = rdir / "logs/val_full.jsonl"
+            if not vf.exists():
+                continue
+            m = re.match(r"f([0-9.]+)_(A1|A2)_s(\d+)$", rdir.name)
+            if not m:
+                continue
+            for line in vf.read_text().splitlines():
+                if not line.strip():
+                    continue
+                rec = json.loads(line)
+                if rec.get("val_loss") is None:
+                    continue
+                vrows.append({
+                    "run": rdir.name,
+                    "data_frac": float(m.group(1)),
+                    "arm": "cpt" if m.group(2) == "A1" else "scratch",
+                    "arm_code": m.group(2),
+                    "lr": "1e-3",
+                    "train_seed": int(m.group(3)),
+                    "phase": rec["phase"],
+                    "step": int(rec["step"]),
+                    "val_loss": float(rec["val_loss"]),
+                })
+    if vrows:
+        pd.DataFrame(vrows).sort_values(["arm", "train_seed", "phase", "step"]).to_csv(
+            sec_out / "val_loss_small_0125_per_seed.csv", index=False
+        )
+    for fn in ("summary_0125_per_task.csv", "summary_0125_pooled_z.csv", "val_loss_0125.csv", "bsf_0125_vs_100.json"):
+        src = res_root / fn
+        if src.exists():
+            (sec_out / fn).write_bytes(src.read_bytes())
+    if (ds_root / "REPORT.md").exists():
+        (sec_out / "REPORT.md").write_bytes((ds_root / "REPORT.md").read_bytes())
+    return df
+
+
 def copy_other_unified():
     # Copy canonical aggregated CSVs into results/unified/ for one-stop agent access
     copies = [
@@ -481,10 +634,12 @@ def main():
     df_l = collect_rq1_large()
     df_l125 = collect_rq1_large_data_scaling_125()
     df_s = collect_rq1_small()
+    df_s125 = collect_rq1_small_data_scaling_125()
     copy_other_unified()
     print(f"rq1_large_per_checkpoint_7tasks.csv                  : {len(df_l)} rows ({df_l['label'].nunique()} checkpoints)")
     print(f"rq1_large_data_scaling_125_per_checkpoint_7tasks.csv : {len(df_l125)} rows ({df_l125['label'].nunique()} checkpoints)")
     print(f"rq1_small_per_checkpoint_7tasks.csv                  : {len(df_s)} rows ({df_s['label'].nunique()} checkpoints)")
+    print(f"rq1_small_data_scaling_125_per_checkpoint_7tasks.csv : {len(df_s125)} rows ({df_s125['label'].nunique()} checkpoints)")
     for p in sorted(OUT.glob("*.csv")):
         print(f"  unified/{p.name:54s} ({p.stat().st_size/1024:6.1f} KB)")
 
