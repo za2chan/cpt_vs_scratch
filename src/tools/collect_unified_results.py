@@ -141,6 +141,41 @@ def collect_rq1_large() -> pd.DataFrame:
 
     df = pd.DataFrame(rows).sort_values(["arm", "lr", "train_seed", "steps", "task"]).reset_index(drop=True)
     df.to_csv(OUT / "rq1_large_per_checkpoint_7tasks.csv", index=False)
+
+    # Also collect Large 100% pretraining full-val loss logs (runs/*/logs/val_full.jsonl)
+    vrows_100 = []
+    runs_dir = PRJ / "cpt_vs_scratch/large_cpt_64k/runs"
+    if runs_dir.exists():
+        for rdir in sorted(runs_dir.iterdir()):
+            vf = rdir / "logs/val_full.jsonl"
+            if not vf.exists():
+                continue
+            m = re.match(r"large_(cpt|scratch)_lr([^_]+)_s(\d+)(?:_early)?$", rdir.name)
+            arm = m.group(1) if m else rdir.name
+            lr = m.group(2) if m else "unknown"
+            seed = int(m.group(3)) if m else -1
+            for line in vf.read_text().splitlines():
+                if not line.strip():
+                    continue
+                rec = json.loads(line)
+                if rec.get("val_loss") is None:
+                    continue
+                vrows_100.append({
+                    "run": rdir.name,
+                    "data_frac": 1.0,
+                    "arm": arm,
+                    "lr": lr,
+                    "train_seed": seed,
+                    "phase": rec["phase"],
+                    "step": int(rec["step"]),
+                    "val_loss": float(rec["val_loss"]),
+                })
+    if vrows_100:
+        df_v100 = pd.DataFrame(vrows_100).drop_duplicates(
+            subset=["arm", "lr", "train_seed", "phase", "step"]
+        ).sort_values(["arm", "lr", "train_seed", "phase", "step"]).reset_index(drop=True)
+        (REPO / "results/rq1_large").mkdir(parents=True, exist_ok=True)
+        df_v100.to_csv(REPO / "results/rq1_large/val_loss_large_100pct.csv", index=False)
     return df
 
 
@@ -263,9 +298,14 @@ def collect_rq1_large_data_scaling_125() -> pd.DataFrame:
                     "val_loss": float(rec["val_loss"]),
                 })
     if vrows:
-        pd.DataFrame(vrows).sort_values(["arm", "phase", "step"]).to_csv(
-            sec_out / "val_loss_large_0125.csv", index=False
-        )
+        df_v125 = pd.DataFrame(vrows).sort_values(["arm", "phase", "step"]).reset_index(drop=True)
+        df_v125.to_csv(sec_out / "val_loss_large_0125.csv", index=False)
+        v100_p = REPO / "results/rq1_large/val_loss_large_100pct.csv"
+        if v100_p.exists():
+            df_v100 = pd.read_csv(v100_p, dtype={"lr": str})
+            pd.concat([df_v100, df_v125], ignore_index=True).sort_values(
+                ["data_frac", "arm", "lr", "train_seed", "phase", "step"]
+            ).to_csv(OUT / "rq1_large_val_loss_100_vs_125.csv", index=False)
     return df
 
 
