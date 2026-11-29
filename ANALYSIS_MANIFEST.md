@@ -1,6 +1,6 @@
 # Analysis Agent Master Manifest (`ANALYSIS_MANIFEST.md`)
 
-Last refreshed: **2026-11-29 23:43 KST**  
+Last refreshed: **2026-11-30 01:52 KST**  
 Purpose: Single-entry handoff document for downstream analysis / paper-writing agents (e.g., Claude). Read this file and [`protocols/DOWNSTREAM_EVAL_PROTOCOL.md`](./protocols/DOWNSTREAM_EVAL_PROTOCOL.md) first before touching any CSV/JSON.
 
 > **Tip for LLM context upload**: Lightweight vector PDFs (~1.1 MiB total) live directly inside `results/*/figures/` and `results/forgetting/`. High-resolution raster PNGs (~12 MiB) are isolated in root [`figures_png/`](./figures_png/) so you can exclude `figures_png/` when attaching this repo to an LLM context window.
@@ -46,7 +46,7 @@ All 7 pure manufacturing downstream tasks use **100% Frozen Encoder + L2-Regular
 |---|---|---|---|
 | `rq1_small_7tasks_3seed_summary.csv` | Task × Budget (`2k–128k`) | `task, N, A1_mean, A1_sd, A2_mean, A2_sd, delta, ci_lo, ci_hi, sig, z, A1_vs_A0, A2_vs_A0` | **Primary RQ1 Small 3-seed 7-task table & pooled z** (uses Q2 TC `q2tc`) |
 | `rq1_small_per_checkpoint_7tasks.csv` | Checkpoint × Task | `label, arm, lr, train_seed, steps, task, metric_name, direction, mean, sd, n_eval_units` | Per-seed / per-LR (`1e-3`, `1e-4`) Small curves, `A0`, `R`, `v3_small` |
-| `rq1_small_data_scaling_125_per_checkpoint_7tasks.csv` | Checkpoint × Task (`data_frac=0.125`) | `label, data_frac, arm, arm_code, lr, train_seed, steps, task, metric_name, direction, mean, sd, n_eval_units, protocol` | **RQ1 Small 12.5% Data-Scaling (3-seed at `4k–32k`, `s0` at `1k–2k`; 28 ckpts × 7 tasks = 196 rows)** — **NOTE**: 6 tasks use canonical protocols; `turning_chatter` is tagged `table7_turning_chatter_legacy` (NOT Q2 nested CV yet — compare vs 100% on the 6 canonical tasks, or vs `summary_7mfg_2k_to_128k_ORIG.csv`). Val loss & report in `results/rq1_small/data_scaling_125/` |
+| `rq1_small_data_scaling_125_per_checkpoint_7tasks.csv` | Checkpoint × Task (`data_frac=0.125`) | `label, data_frac, arm, arm_code, lr, train_seed, steps, task, metric_name, direction, mean, sd, n_eval_units, protocol` | **RQ1 Small 12.5% Data-Scaling (100% Complete, Canonical 7 Tasks)** — `f0.125_A1/A2 × s0–s2 × 1k–32k` (**36 ckpts × 7 canonical tasks = 252 rows**, including Q2 `turning_chatter_q2` `chunk_fw`). Per-seed val loss & Q2 TC summaries in `results/rq1_small/data_scaling_125/` |
 | `rq1_large_per_checkpoint_7tasks.csv` | Checkpoint × Task | `label, arm, lr, train_seed, steps, task, metric_name, direction, mean, sd, n_eval_units` | **Primary RQ1 Large table** — **Main Large CPT = `lr=3e-4`** (matched with Scratch `lr=3e-4`); `cpt_lr1e-5` is LR sensitivity only |
 | `rq1_large_data_scaling_125_per_checkpoint_7tasks.csv` | Checkpoint × Task (`data_frac=0.125`) | `label, data_frac, arm, lr, train_seed, steps, task, metric_name, direction, mean, sd, n_eval_units` | **RQ1 Large 12.5% Data-Scaling (Complete)** — `large_f0.125_cpt_lr3e-4_s0` & `large_f0.125_scratch_lr3e-4_s0` (`1k–32k`, 12 ckpts × 7 tasks = 84 rows); val loss in `results/rq1_large/data_scaling_125/val_loss_large_0125.csv` |
 | `v3_scaling_7tasks_comparison.csv` | Model Size × Task | `size, task, metric, n, vanilla_mean, v3_mean, delta, ci_lo, ci_hi, rel_gain_pct, verdict` | **Scaling / Practical Impact (`v3_{small,base,large}` vs. Vanilla)** |
@@ -85,18 +85,25 @@ All 7 pure manufacturing downstream tasks use **100% Frozen Encoder + L2-Regular
 - **Checkpoint Provenance & HuggingFace Mapping**:
   - `checkpoints/HF_CHECKPOINT_MANIFEST.csv` (SHA-256, bytes, group, local path, HF relative path)
   - `checkpoints/HF_STORAGE_SUMMARY.md`
+- **Consolidated Detailed Reports & Protocol Audits (`docs/reports/`, 31 files)**:
+  - `docs/reports/rq1_mechanisms/`: `probe_0_2k_report.md`, `direction_cka_report.md`, `layer_reuse_pilot_notes.md`, `pilot_lr_summary_vs_public.md`
+  - `docs/reports/protocol_and_ood_audits/`: `tc_loeo_diag_part{1,2}.md`, `tc_loeo_audit.json`, `id_ood_{summary,task1,task2}.md`, `tep_late_regime.md`
+  - `docs/reports/rq2_downstream_and_similarity/`: `downstream_pilots_FINAL_REPORT.md`, `paderborn_{REPORT,data_audit}.md`, `cnc_milling_{REPORT,data_audit}.md`, `catch22_rmb_downstream_REPORT.md`, `dats14_domain_similarity_report.md`
+  - `docs/reports/corpus_and_tasks_spec/`: `frequency_evidence.md`, `source_verification_summary.md`, `DOWNSTREAM_TASKS.md`, `EXPERIMENTAL_SETUP.md`
+  - `docs/reports/v3_and_exploratory/`: `v3_retrain_changes_{detail,summary}.md`, `rho1_filter_REPORT.md`, `rho1_comparison_vs_unfiltered.md`, `lora_cpt_{README,summary}.md`, `label_eff_small_base_large.md`, `v3_seed_summary_{large,small_base}.md`
 
 ---
 
-## 4. Known In-Flight Experiments (as of 2026-11-29 23:43 KST)
+## 4. Known In-Flight Experiments (as of 2026-11-30 01:52 KST)
 
 Completed since initial release (now included in `results/unified/` and `checkpoints/HF_CHECKPOINT_MANIFEST.csv`):
-- `large_cpt_lr3e-4_s0` (100% data): `N=2000, 4000, 8000, 16000, 32000, 64000` (all 7 tasks complete)
-- `large_scratch_lr3e-4_s0` (100% data): `N=128000` (all 7 tasks complete)
-- `large_f0.125_cpt_lr3e-4_s0` & `large_f0.125_scratch_lr3e-4_s0` (12.5% data scaling): `N=1000, 2000, 4000, 8000, 16000, 32000` (all 12 checkpoints × 7 canonical tasks + full val loss complete)
-- `f0.125_A1/A2` Small 12.5% data scaling: 28 evaluated checkpoints (`s0`: `1k–32k`; `s1/s2`: `4k–32k`, 3 seeds) + per-seed val loss (`results/unified/rq1_small_data_scaling_125_per_checkpoint_7tasks.csv`, `results/rq1_small/data_scaling_125/`) — note `turning_chatter` is legacy Table-7 (`protocol=table7_turning_chatter_legacy`), while the other 6 tasks are canonical
+- `large_cpt_lr3e-4_s0` (100% data): `N=2000, 4000, 8000, 16000, 32000, 64000` (all 7 canonical tasks complete)
+- `large_scratch_lr3e-4_s0` (100% data): `N=128000` (all 7 canonical tasks complete)
+- `large_f0.125_cpt_lr3e-4_s0` & `large_f0.125_scratch_lr3e-4_s0` (12.5% data scaling): `N=1000..32000` (12 checkpoints × 7 canonical tasks = 84 rows + full val loss complete)
+- `f0.125_A1/A2` Small 12.5% data scaling: **all 36 checkpoints (`s0–s2 × 1k–32k`) × 7 canonical tasks = 252 rows complete**, including Q2 `turning_chatter_q2` (`chunk_fw`) + per-seed val loss (`results/unified/rq1_small_data_scaling_125_per_checkpoint_7tasks.csv`, `results/rq1_small/data_scaling_125/`)
 - Small & Large Catastrophic Forgetting (Zero-Shot Imputation + Frozen-Encoder Head Refit)
 - RQ2 Unseen-5 3-seed evaluation (`results/rq2_domain_composition/q2_unseen5/`)
+- 31 detailed reports & protocol audits consolidated under `docs/reports/`
 
 Currently still running on the cluster:
 1. `large_cpt_lr3e-4_s0` → `N=128000` stage 3 (`server02`)

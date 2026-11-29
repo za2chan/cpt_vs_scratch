@@ -18,6 +18,12 @@ mfg-tsfm-paper/
 │   ├── turning_chatter_protocol.json      # Turning Chatter Q2 nested group CV protocol
 │   ├── downstream_protocols.yaml          # Final encoder evaluation protocol (Paderborn, CNC, McMaster)
 │   └── final_encoder_eval_DECISIONS.md    # Decision log on top of downstream_protocols.yaml
+├── docs/reports/                          # Consolidated experiment reports, audits & exploratory ablations (31 files)
+│   ├── rq1_mechanisms/                    # 0->2k early probe, CKA shift, layer reuse, LR pilot
+│   ├── protocol_and_ood_audits/           # Turning Chatter LOEO leakage diagnostics, ID/OOD, TEP late-regime
+│   ├── rq2_downstream_and_similarity/     # Paderborn/CNC audits, Catch22 & DATS-14 domain similarity reports
+│   ├── corpus_and_tasks_spec/             # Frequency audit, source verification, downstream tasks & setup specs
+│   └── v3_and_exploratory/                # v3 retrain changelog, RHO-1 filtering, LoRA CPT, label efficiency & seed summaries
 ├── src/
 │   ├── rq0_domain_gap/                    # Corpus audit, Pile reconstruction, RQ0 baselines & SK RevIN ablation
 │   ├── rq1_small/                         # Small 65-domain WSD pretraining, Table 7 eval, 7-task aggregation & reporting

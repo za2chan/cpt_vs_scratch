@@ -1,0 +1,359 @@
+{
+ "recipes": [
+  0,
+  1,
+  2,
+  3,
+  72,
+  83,
+  139,
+  144,
+  145,
+  300
+ ],
+ "tools": [
+  "01M01",
+  "02M01",
+  "02M02",
+  "03M01",
+  "03M02",
+  "04M01",
+  "05M01",
+  "05M02",
+  "06M01",
+  "07M01",
+  "07M02",
+  "08M01",
+  "08M02",
+  "09M01",
+  "09M02",
+  "10M01",
+  "10M02"
+ ],
+ "cutoffs": {
+  "01M01": [
+   31111067.0,
+   35086490.0
+  ],
+  "01M02": [
+   28838038.2,
+   32488638.8
+  ],
+  "02M01": [
+   23731594.4,
+   26652719.6
+  ],
+  "02M02": [
+   26524518.2,
+   29844706.8
+  ],
+  "03M01": [
+   30146660.599999998,
+   33983802.400000006
+  ],
+  "03M02": [
+   31806219.599999998,
+   35880720.400000006
+  ],
+  "04M01": [
+   31524454.0,
+   35558930.0
+  ],
+  "04M02": [
+   30948691.4,
+   34798861.6
+  ],
+  "05M01": [
+   30829164.2,
+   34764636.8
+  ],
+  "05M02": [
+   31263805.799999997,
+   35260591.2
+  ],
+  "06M01": [
+   30211362.0,
+   34058062.0
+  ],
+  "06M02": [
+   29404278.799999997,
+   33135921.200000003
+  ],
+  "07M01": [
+   30702469.799999997,
+   34619607.2
+  ],
+  "07M02": [
+   29279131.2,
+   32992840.8
+  ],
+  "08M01": [
+   28334718.599999998,
+   31913512.400000002
+  ],
+  "08M02": [
+   31109675.0,
+   35084898.0
+  ],
+  "09M01": [
+   31289413.0,
+   35290302.0
+  ],
+  "09M02": [
+   33524659.2,
+   37753296.800000004
+  ],
+  "10M01": [
+   31381433.0,
+   35395022.0
+  ],
+  "10M02": [
+   29757556.2,
+   33539562.8
+  ]
+ },
+ "coverage": {
+  "01M01": {
+   "missing_in_fit": [],
+   "missing_in_val": []
+  },
+  "02M01": {
+   "missing_in_fit": [],
+   "missing_in_val": []
+  },
+  "02M02": {
+   "missing_in_fit": [],
+   "missing_in_val": []
+  },
+  "03M01": {
+   "missing_in_fit": [],
+   "missing_in_val": []
+  },
+  "03M02": {
+   "missing_in_fit": [],
+   "missing_in_val": [
+    72
+   ]
+  },
+  "04M01": {
+   "missing_in_fit": [],
+   "missing_in_val": []
+  },
+  "05M01": {
+   "missing_in_fit": [],
+   "missing_in_val": []
+  },
+  "05M02": {
+   "missing_in_fit": [],
+   "missing_in_val": []
+  },
+  "06M01": {
+   "missing_in_fit": [],
+   "missing_in_val": []
+  },
+  "07M01": {
+   "missing_in_fit": [],
+   "missing_in_val": []
+  },
+  "07M02": {
+   "missing_in_fit": [],
+   "missing_in_val": []
+  },
+  "08M01": {
+   "missing_in_fit": [],
+   "missing_in_val": []
+  },
+  "08M02": {
+   "missing_in_fit": [],
+   "missing_in_val": []
+  },
+  "09M01": {
+   "missing_in_fit": [],
+   "missing_in_val": []
+  },
+  "09M02": {
+   "missing_in_fit": [],
+   "missing_in_val": []
+  },
+  "10M01": {
+   "missing_in_fit": [],
+   "missing_in_val": []
+  },
+  "10M02": {
+   "missing_in_fit": [],
+   "missing_in_val": []
+  }
+ },
+ "table": [
+  {
+   "tool": "01M01",
+   "windows": 3714,
+   "runs": 292,
+   "recipes": 4,
+   "persist": 0.04017725959420204,
+   "fit": 2796,
+   "late": 528,
+   "validation": 390
+  },
+  {
+   "tool": "02M01",
+   "windows": 918,
+   "runs": 17,
+   "recipes": 3,
+   "persist": 0.054419320076704025,
+   "fit": 827,
+   "late": 3,
+   "validation": 88
+  },
+  {
+   "tool": "02M02",
+   "windows": 506,
+   "runs": 63,
+   "recipes": 3,
+   "persist": 0.5947191119194031,
+   "fit": 267,
+   "late": 207,
+   "validation": 32
+  },
+  {
+   "tool": "03M01",
+   "windows": 1298,
+   "runs": 168,
+   "recipes": 3,
+   "persist": 0.08495446294546127,
+   "fit": 803,
+   "late": 355,
+   "validation": 134
+  },
+  {
+   "tool": "03M02",
+   "windows": 901,
+   "runs": 81,
+   "recipes": 2,
+   "persist": 0.10810018330812454,
+   "fit": 395,
+   "late": 147,
+   "validation": 359
+  },
+  {
+   "tool": "04M01",
+   "windows": 1161,
+   "runs": 83,
+   "recipes": 6,
+   "persist": 0.3292110562324524,
+   "fit": 926,
+   "late": 152,
+   "validation": 83
+  },
+  {
+   "tool": "05M01",
+   "windows": 1023,
+   "runs": 94,
+   "recipes": 6,
+   "persist": 0.4070326089859009,
+   "fit": 633,
+   "late": 269,
+   "validation": 121
+  },
+  {
+   "tool": "05M02",
+   "windows": 162,
+   "runs": 16,
+   "recipes": 2,
+   "persist": 0.034344565123319626,
+   "fit": 148,
+   "late": 8,
+   "validation": 6
+  },
+  {
+   "tool": "06M01",
+   "windows": 1626,
+   "runs": 159,
+   "recipes": 4,
+   "persist": 0.12500080466270447,
+   "fit": 1218,
+   "late": 262,
+   "validation": 146
+  },
+  {
+   "tool": "07M01",
+   "windows": 999,
+   "runs": 88,
+   "recipes": 6,
+   "persist": 0.28958141803741455,
+   "fit": 612,
+   "late": 214,
+   "validation": 173
+  },
+  {
+   "tool": "07M02",
+   "windows": 1083,
+   "runs": 59,
+   "recipes": 3,
+   "persist": 0.05965821444988251,
+   "fit": 892,
+   "late": 86,
+   "validation": 105
+  },
+  {
+   "tool": "08M01",
+   "windows": 210,
+   "runs": 22,
+   "recipes": 1,
+   "persist": 0.7017844319343567,
+   "fit": 177,
+   "late": 29,
+   "validation": 4
+  },
+  {
+   "tool": "08M02",
+   "windows": 552,
+   "runs": 77,
+   "recipes": 2,
+   "persist": 0.013119598850607872,
+   "fit": 409,
+   "late": 81,
+   "validation": 62
+  },
+  {
+   "tool": "09M01",
+   "windows": 1349,
+   "runs": 139,
+   "recipes": 6,
+   "persist": 0.007322637364268303,
+   "fit": 1044,
+   "late": 225,
+   "validation": 80
+  },
+  {
+   "tool": "09M02",
+   "windows": 275,
+   "runs": 23,
+   "recipes": 3,
+   "persist": 0.004601924680173397,
+   "fit": 148,
+   "late": 127,
+   "validation": 0
+  },
+  {
+   "tool": "10M01",
+   "windows": 1374,
+   "runs": 122,
+   "recipes": 4,
+   "persist": 0.08493717014789581,
+   "fit": 1127,
+   "late": 118,
+   "validation": 129
+  },
+  {
+   "tool": "10M02",
+   "windows": 1333,
+   "runs": 125,
+   "recipes": 3,
+   "persist": 0.08444222807884216,
+   "fit": 1027,
+   "late": 144,
+   "validation": 162
+  }
+ ]
+}

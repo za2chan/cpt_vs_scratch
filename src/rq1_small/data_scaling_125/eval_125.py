@@ -85,6 +85,7 @@ def main():
     ap.add_argument('--budgets', type=int, nargs='+', required=True)
     ap.add_argument('--out-dir', default=str(HERE / 'results'))
     ap.add_argument('--local-cache', default=os.environ.get('LOCAL_CACHE', f'/tmp/jaechan_ds125_eval_{os.getpid()}'))
+    ap.add_argument('--skip-ext', action='store_true', help='Skip legacy Table-7 turning_chatter (use Q2 TC instead)')
     args = ap.parse_args()
 
     run_dir = Path(args.run_dir)
@@ -149,31 +150,32 @@ def main():
                     print(f'DONE {label}/{subtask} in {time.time() - t0:.1f}s', flush=True)
 
             # B. Turning Chatter (exact eval_tuned_ext extended LR grid up to 1.0 via run_eval_ext!)
-            eroot = ext_res / label
-            eroot.mkdir(parents=True, exist_ok=True)
-            if not (eroot / 'model.json').exists():
-                RE.atomic_json(eroot / 'model.json', {
-                    'label': label, 'provenance': prov_ext, 'hostname': socket.gethostname(),
-                    'gpu': torch.cuda.get_device_name(0),
-                })
-            for task in EXT_TASKS:
-                if task not in prepared_ext:
-                    prepared_ext[task] = RE.prepare_task(task, p_ext)
-                for subtask, ds, meta, kind in prepared_ext[task]:
-                    if all((eroot / f'seed_{s}' / subtask / 'results.json').exists() for s in p_ext['head_seeds']):
-                        print(f'SKIP complete: {label}/{subtask} (ext)', flush=True)
-                        continue
-                    t0 = time.time()
-                    croot = local_cache / 'ext'
-                    cache, info = RE.ensure_cache(subtask, ds, meta, kind, p_ext, label, prov_ext, croot)
-                    for hs, out, metrics in RE.tune_and_evaluate(cache, p_ext, kind, subtask, p_ext['head_seeds'], eroot, False):
-                        RE.atomic_json(out / 'results.json', {
-                            **metrics, 'task': subtask, 'kind': kind, 'label': label,
-                            'head_seed': hs, 'namespace': 'ds125_ext', 'provenance': prov_ext,
-                            'extract_seconds': info['extract_seconds'], 'cache_bytes': info['cache_bytes'],
-                        })
-                    shutil.rmtree(croot / label / subtask, ignore_errors=True)
-                    print(f'DONE {label}/{subtask} (ext) in {time.time() - t0:.1f}s', flush=True)
+            if not args.skip_ext:
+                eroot = ext_res / label
+                eroot.mkdir(parents=True, exist_ok=True)
+                if not (eroot / 'model.json').exists():
+                    RE.atomic_json(eroot / 'model.json', {
+                        'label': label, 'provenance': prov_ext, 'hostname': socket.gethostname(),
+                        'gpu': torch.cuda.get_device_name(0),
+                    })
+                for task in EXT_TASKS:
+                    if task not in prepared_ext:
+                        prepared_ext[task] = RE.prepare_task(task, p_ext)
+                    for subtask, ds, meta, kind in prepared_ext[task]:
+                        if all((eroot / f'seed_{s}' / subtask / 'results.json').exists() for s in p_ext['head_seeds']):
+                            print(f'SKIP complete: {label}/{subtask} (ext)', flush=True)
+                            continue
+                        t0 = time.time()
+                        croot = local_cache / 'ext'
+                        cache, info = RE.ensure_cache(subtask, ds, meta, kind, p_ext, label, prov_ext, croot)
+                        for hs, out, metrics in RE.tune_and_evaluate(cache, p_ext, kind, subtask, p_ext['head_seeds'], eroot, False):
+                            RE.atomic_json(out / 'results.json', {
+                                **metrics, 'task': subtask, 'kind': kind, 'label': label,
+                                'head_seed': hs, 'namespace': 'ds125_ext', 'provenance': prov_ext,
+                                'extract_seconds': info['extract_seconds'], 'cache_bytes': info['cache_bytes'],
+                            })
+                        shutil.rmtree(croot / label / subtask, ignore_errors=True)
+                        print(f'DONE {label}/{subtask} (ext) in {time.time() - t0:.1f}s', flush=True)
 
             # C. McMaster Battery SOC (exact LOCO 3-fold AVIcat Ridge)
             mcm_res_f = mcm_res_dir / f'{label}.json'

@@ -500,8 +500,25 @@ def collect_rq1_small_data_scaling_125() -> pd.DataFrame:
                     "protocol": "table7_linear_3seeds",
                     "source": "data_scaling_125/eval_main",
                 })
-        # Turning Chatter (legacy Table-7 eval_ext; NOT Q2 nested CV!)
-        if tc_meta is not None and (eval_ext / lab).exists():
+        # Turning Chatter: prefer canonical Q2 nested CV (turning_chatter_q2/oof/), fallback to legacy eval_ext
+        tc_q2 = res_root / "turning_chatter_q2/oof" / f"emb__{lab}.json"
+        if tc_q2.exists():
+            d = json.loads(tc_q2.read_text())
+            reps = d.get("chunk_fw_reps", [])
+            rows.append({
+                "label": lab,
+                "size": "small",
+                **meta_cols,
+                "task": "turning_chatter",
+                "metric_name": "chunk_fw",
+                "direction": "up",
+                "mean": float(d["chunk_fw_mean"]),
+                "sd": float(d["chunk_fw_sd"]),
+                "n_eval_units": len(reps) or 10,
+                "protocol": "turning_chatter_q2",
+                "source": "data_scaling_125/turning_chatter_q2",
+            })
+        elif tc_meta is not None and (eval_ext / lab).exists():
             y_tc, fidx_tc, n_files, cnt = tc_meta
             vals = []
             for seed in (42, 43, 44):
