@@ -1,0 +1,652 @@
+# ============================================================
+# Manufacturing TSFM: Final Downstream Evaluation Protocol
+# Architecture: MOMENT-1-small
+# Encoder families: 16
+# Downstream tasks: 3
+# Evaluation combinations: 48 per checkpoint set
+# ============================================================
+
+version: "1.0"
+
+study:
+  name: "Manufacturing Time-Series Foundation Model Evaluation"
+  architecture: "MOMENT-1-small"
+  purpose: >
+    Compare the effects of pretrained initialization,
+    pretraining corpus composition, and training budget
+    on downstream representation performance.
+
+  encoder_manifest:
+    path: "./config/encoder_manifest.csv"
+    expected_families: 16
+    architecture: "MOMENT-1-small"
+
+# ============================================================
+# 1. GLOBAL CONFIGURATION
+# ============================================================
+
+global:
+
+  encoder:
+    architecture: "MOMENT-1-small"
+    frozen: true
+    train_encoder: false
+    finetune_encoder: false
+    eval_mode: true
+
+    embedding_dimension: "read_from_checkpoint_config"
+    validate_checkpoint_architecture: true
+    validate_state_dict: true
+    record_checkpoint_sha256: true
+    record_pretraining_seed: true
+    record_training_steps: true
+
+    embedding_dtype: "reuse_validated_inference_dtype"
+
+  checkpoint_policy:
+    use_completed_checkpoints_only: true
+    do_not_retrain_encoders: true
+    do_not_substitute_missing_checkpoints: true
+    verify_checkpoint_path: true
+    verify_checkpoint_hash: true
+    verify_model_architecture: true
+    verify_initialization_type: true
+    fail_on_unresolved_metadata: true
+
+  seed_policy:
+    pretraining_seed_count: 1
+    report_single_pretraining_seed_limitation: true
+    head_seed_repeats: false
+    rationale: >
+      Ridge Regression and Logistic Regression are deterministic
+      under fixed data, splits, preprocessing, and hyperparameters.
+      Repeating head training with different seeds is unnecessary.
+
+  fairness:
+    identical_outer_splits_across_encoders: true
+    identical_input_windows_across_encoders: true
+    identical_targets_across_encoders: true
+
+    fit_scaler_on_training_data_only: true
+    fit_feature_selection_on_training_data_only: true
+    select_hyperparameters_on_training_groups_only: true
+
+    no_test_data_for_model_selection: true
+    paired_encoder_comparison: true
+
+    do_not_treat_windows_as_independent_groups: true
+    do_not_treat_cycles_as_independent_tools: true
+    do_not_treat_files_as_independent_bearings: true
+
+  outputs:
+    root: "./results/final_encoder_evaluation"
+
+    save_predictions: true
+    save_per_fold_metrics: true
+    save_per_group_metrics: true
+    save_paired_differences: true
+    save_confusion_matrices: true
+    save_checkpoint_inventory: true
+    save_embedding_metadata: true
+    save_final_report: true
+
+# ============================================================
+# 2. ENCODER MATRIX
+# ============================================================
+
+encoder_matrix:
+
+  architecture: "MOMENT-1-small"
+  expected_families: 16
+
+  families:
+
+    - ZERO_BASE
+    - ZERO_RANDOM
+
+    - R_CPT
+    - R_Scratch
+
+    - M_CPT
+    - M_Scratch
+
+    - B_CPT
+    - B_Scratch
+
+    - RM_CPT
+    - RM_Scratch
+
+    - RB_CPT
+    - RB_Scratch
+
+    - MB_CPT
+    - MB_Scratch
+
+    - RMB_CPT
+    - RMB_Scratch
+
+  comparisons:
+
+    initialization:
+      - "Public Base vs Random Initialization"
+      - "CPT vs Scratch within the same corpus"
+
+    corpus:
+      - "Single-domain vs mixed-domain pretraining"
+      - "R vs M vs B"
+      - "RM vs RB vs MB"
+      - "RMB vs individual and pairwise corpora"
+
+    budget:
+      enabled: true
+      use_available_completed_checkpoints_only: true
+      compare_equal_training_steps_where_available: true
+
+# ============================================================
+# 3. DOWNSTREAM R: PADERBORN BEARING
+# ============================================================
+
+downstreams:
+
+  R_paderborn:
+
+    name: "Paderborn Bearing Dataset"
+    domain: "Rotating Machinery"
+    task: "classification"
+
+    target:
+      column: "bearing_fault_type"
+      classes:
+        - "healthy"
+        - "inner_race_damage"
+        - "outer_race_damage"
+
+    dataset:
+      independent_group: "bearing_id"
+      group_count: 27
+      measurement_file_count: 2159
+
+      class_file_counts:
+        healthy: 480
+        inner_race_damage: 720
+        outer_race_damage: 959
+
+      prediction_unit: "measurement_file"
+      one_prediction_per_file: true
+
+      excluded:
+        - "3 compound-fault bearings"
+        - "2 bearings with metadata inconsistency"
+
+    input:
+      signal_type: "vibration"
+      channel_count: 1
+      channel_id: "reuse_validated_pilot_channel"
+
+      source_sampling_rate: 64000
+      target_sampling_rate: 4000
+
+      resampling:
+        enabled: true
+        method: "anti_alias_lowpass_then_decimation"
+        implementation: "scipy.signal.resample_poly"
+        up: 1
+        down: 16
+        process_full_file_before_windowing: true
+
+      window_length: 512
+      stride: 512
+      window_duration_seconds: 0.128
+
+      cross_file_windows: false
+      drop_incomplete_final_window: true
+
+    embedding:
+      architecture: "MOMENT-1-small"
+      frozen: true
+
+      pooling: "mean"
+      aggregation_unit: "measurement_file"
+
+      output_dimension: "small_embedding_dimension"
+
+    head:
+      type: "LogisticRegression"
+      penalty: "L2"
+      solver: "lbfgs"
+
+      preprocessing:
+        scaler: "StandardScaler"
+        fit_on_training_bearings_only: true
+
+      regularization:
+        selection: "inner_bearing_group_cv"
+        metric: "balanced_accuracy"
+
+    evaluation:
+      outer_split: "5-fold Bearing Group CV"
+      group_key: "bearing_id"
+
+      primary_metrics:
+        - "balanced_accuracy"
+        - "macro_f1"
+
+      secondary_metrics:
+        - "per_class_precision"
+        - "per_class_recall"
+        - "per_class_f1"
+        - "per_bearing_accuracy"
+
+      uncertainty:
+        method: "paired_bearing_bootstrap"
+        confidence_interval: 0.95
+
+      leakage_checks:
+        - "No bearing may appear in both train and test."
+        - "All files from one bearing remain in one fold."
+        - "Scaler is fitted only on training bearings."
+        - "Regularization is selected only on training bearings."
+
+    external_baselines:
+
+      - name: "stats_C"
+        description: "5-dimensional vibration statistics at 4 kHz."
+
+      - name: "envelope_C"
+        description: "Envelope features from the same 4 kHz input."
+
+      - name: "envelope_A"
+        description: "Domain-specific envelope features from original 64 kHz signal."
+
+    baseline_policy:
+      baselines_are_not_encoder_variants: true
+      report_separately_from_encoder_comparisons: true
+
+    notes:
+      - "Use the exact vibration channel from the validated pilot."
+      - "Mean pooling is fixed for every encoder."
+      - "Do not select sampling rate using outer test performance."
+      - "Envelope A and Envelope C have different frequency bandwidths."
+      - "Report envelope methods as external domain-specific references."
+
+# ============================================================
+# 4. DOWNSTREAM M: CNC MILLING 2025
+# ============================================================
+
+  M_cnc_milling:
+
+    name: "CNC Milling 2025"
+    domain: "Machining"
+    task: "regression"
+
+    target:
+      column: "CycleToFailureNormalized"
+      range: [0.0, 1.0]
+      name: "Normalized Remaining Life"
+      interpretation: >
+        Relative remaining tool-life position.
+        This is not a directly measured physical wear quantity.
+
+    dataset:
+      independent_group: "tool_id"
+      group_count: 13
+      eligible_cycles: 967
+
+      excluded:
+        - "Tool 11: first-cycle failure, one usable cycle."
+
+      prediction_unit: "machining_cycle"
+      one_prediction_per_cycle: true
+
+    input:
+      signal_type: "vibration"
+      channel_count: 8
+
+      sampling_rate: 25000
+      resampling: false
+
+      window_length: 512
+      stride: 512
+      window_duration_seconds: 0.02048
+
+      cross_cycle_windows: false
+      drop_incomplete_final_window: true
+
+      channel_processing: "independent_channel_encoding"
+
+    embedding:
+      architecture: "MOMENT-1-small"
+      frozen: true
+
+      per_channel_pooling: "mean"
+      pooling_fixed: true
+
+      aggregation_order:
+        - "Extract embeddings for each channel and window."
+        - "Average all window embeddings within each channel and cycle."
+        - "Concatenate the 8 channel-level embeddings."
+
+      output_dimension: "8_times_small_embedding_dimension"
+
+      mean_std:
+        enabled_in_primary: false
+        role: "previously_completed_auxiliary_sensitivity_analysis"
+        per_encoder_selection: false
+
+    head:
+      type: "Ridge"
+
+      preprocessing:
+        scaler: "StandardScaler"
+        fit_on_training_tools_only: true
+
+      regularization:
+        selection: "inner_tool_group_cv"
+        metric: "tool_macro_mae"
+
+      prediction_clipping:
+        enabled: true
+        range: [0.0, 1.0]
+        report_unclipped_out_of_range_rate: true
+
+    evaluation:
+      outer_split: "Leave-One-Tool-Out"
+      folds: 13
+      group_key: "tool_id"
+
+      primary_metric: "tool_macro_mae"
+
+      secondary_metrics:
+        - "pooled_mae"
+        - "rmse"
+        - "per_tool_mae"
+        - "per_tool_bias"
+        - "within_tool_spearman"
+        - "within_tool_slope"
+        - "derived_four_class_balanced_accuracy"
+
+      uncertainty:
+        method: "paired_tool_bootstrap"
+        confidence_interval: 0.95
+
+      leakage_checks:
+        - "No tool appears in both train and test."
+        - "Test tool final lifetime is never used as an input."
+        - "All preprocessing is fitted on training tools only."
+        - "Ridge alpha is selected using training tools only."
+        - "One prediction is produced per machining cycle."
+
+    baselines:
+
+      - name: "stats_40d"
+        description: "8 channels × 5 statistical features."
+
+      - name: "elapsed_cycle_only"
+        input: "observed_cycle_index"
+        description: >
+          Uses the current observed cycle index only.
+          Never uses the held-out tool's final lifetime.
+
+      - name: "elapsed_cycle_plus_moment"
+        description: >
+          Combines observed elapsed cycle information
+          with MOMENT cycle embeddings.
+        feature_combination: "block_weighted"
+        weight_selection: "inner_tool_group_cv"
+        re_evaluate_for_each_encoder: true
+
+    notes:
+      - "Mean pooling is fixed for all encoders."
+      - "Mean+Std is auxiliary only, not a per-encoder choice."
+      - "Report the 13-tool independent-group limitation."
+      - "Report per-tool bias and within-tool trend separately."
+      - "Do not claim prospective absolute RUL prediction."
+      - "Absolute RUL regression remains supplementary."
+      - "Always report elapsed-cycle baselines."
+
+# ============================================================
+# 5. DOWNSTREAM B: MCMASTER TESLA BATTERY
+# ============================================================
+
+  B_mcmaster_tesla:
+
+    name: "McMaster Tesla Battery SOC"
+    domain: "Battery"
+    task: "regression"
+
+    target:
+      column: "SOC"
+      timestamp: "last_timestep"
+      unit: "percent"
+      range: [0.0, 100.0]
+
+    dataset:
+      independent_group: "cell_id"
+
+      test_cells:
+        - "m1000"
+        - "m448-N"
+        - "m80"
+
+      outer_split: "Leave-One-Cell-Out"
+      folds: 3
+
+      prediction_unit: "window"
+
+    input:
+      window_length: 512
+
+      channels:
+        - "voltage"
+        - "current"
+
+      windowing: "reuse_soc4_pilot_exact_window_manifest"
+      target_timestamp: "last_timestep"
+
+      no_future_measurements: true
+
+    features:
+
+      scalar_features:
+        - "voltage_last"
+        - "voltage_mean"
+
+      channel_embeddings:
+        - "voltage_embedding"
+        - "current_embedding"
+
+      embedding_combination: "concatenate"
+
+      final_feature_order:
+        - "voltage_last"
+        - "voltage_mean"
+        - "voltage_embedding"
+        - "current_embedding"
+
+      temperature_embedding: false
+      additional_statistics: false
+
+    embedding:
+      architecture: "MOMENT-1-small"
+      frozen: true
+      channel_processing: "independent_channel_encoding"
+      pooling: "reuse_soc4_pilot_exact_pooling"
+      output_dimension: "read_from_checkpoint_config"
+
+    head:
+      type: "Ridge"
+
+      preprocessing:
+        scaler: "StandardScaler"
+        fit_on_training_cells_only: true
+
+      regularization:
+        selection: "inner_cell_validation"
+        metric: "mae"
+
+      prediction_clipping:
+        enabled: false
+
+    evaluation:
+      outer_split: "Leave-One-Cell-Out"
+      folds: 3
+      group_key: "cell_id"
+
+      primary_metric: "cell_macro_mae"
+      primary_metric_unit: "percentage_points"
+
+      secondary_metrics:
+        - "per_cell_mae"
+        - "per_cell_rmse"
+        - "per_cell_r2"
+        - "pooled_mae"
+        - "out_of_range_prediction_rate"
+
+      uncertainty:
+        method: "report_per_cell_and_paired_cell_differences"
+
+      leakage_checks:
+        - "No cell appears in both train and test."
+        - "Voltage statistics use input window only."
+        - "Target SOC is never included in input features."
+        - "Scaler and Ridge alpha use training cells only."
+        - "Same windows are used for every encoder."
+
+    baselines:
+
+      - name: "voltage_summary_only"
+        features:
+          - "voltage_last"
+          - "voltage_mean"
+        head: "Ridge"
+
+    notes:
+      - "Voltage and current embeddings must be concatenated."
+      - "Voltage last and mean scalar features are retained."
+      - "No temperature embedding."
+      - "Do not clip predictions in primary evaluation."
+      - "Report the three-cell limitation."
+      - "Disclose that this feature combination was selected during pilot experiments."
+
+# ============================================================
+# 6. EMBEDDING CACHE
+# ============================================================
+
+cache:
+
+  root: "./embedding_cache"
+
+  key_fields:
+    - "encoder_family"
+    - "checkpoint_sha256"
+    - "architecture"
+    - "dataset"
+    - "preprocessing_hash"
+    - "window_manifest_hash"
+    - "pooling_method"
+
+  save:
+    - "embedding_array"
+    - "encoder_family"
+    - "checkpoint_hash"
+    - "dataset_id"
+    - "group_id"
+    - "sample_id"
+    - "window_id"
+    - "embedding_dimension"
+    - "preprocessing_configuration"
+
+  reuse_cache_only_if_all_keys_match: true
+
+# ============================================================
+# 7. EXECUTION AND VALIDATION
+# ============================================================
+
+execution:
+
+  encoder_inventory:
+    read_manifest: true
+    expected_families: 16
+    validate_unique_encoder_keys: true
+    validate_architecture: "MOMENT-1-small"
+    validate_checkpoint_paths: true
+    validate_sha256: true
+    validate_seed_and_steps: true
+    validate_embedding_dimensions: true
+
+  order:
+    - "validate_encoder_manifest"
+    - "validate_checkpoint_inventory"
+    - "validate_model_architectures"
+    - "validate_dataset_manifests"
+    - "validate_split_manifests"
+    - "validate_existing_pilot_reproduction"
+    - "extract_or_load_embeddings"
+    - "evaluate_paderborn"
+    - "evaluate_cnc_milling"
+    - "evaluate_mcmaster_tesla"
+    - "generate_paired_comparisons"
+    - "generate_final_report"
+
+  expected_evaluations:
+    encoder_families: 16
+    downstream_tasks: 3
+    total_combinations: 48
+    note: >
+      If multiple completed checkpoints exist for different training
+      budgets, evaluate each checkpoint separately. Report the actual
+      number of evaluations.
+
+  fail_fast:
+    - "Stop if encoder manifest does not contain the expected 16 families."
+    - "Stop if encoder keys are duplicated."
+    - "Stop if any required checkpoint path does not exist."
+    - "Stop if checkpoint architecture is not MOMENT-1-small."
+    - "Stop if checkpoint SHA256 does not match."
+    - "Stop if seed or training step metadata is unresolved."
+    - "Stop if embedding dimension conflicts with checkpoint config."
+    - "Stop if required dataset files or labels are missing."
+    - "Stop if train/test group overlap is nonzero."
+    - "Stop if target leakage is detected."
+    - "Do not silently skip failed encoders or downstream tasks."
+
+# ============================================================
+# 8. REPORTING
+# ============================================================
+
+reporting:
+
+  required_files:
+    - "checkpoint_inventory.csv"
+    - "evaluation_manifest.csv"
+    - "per_fold_metrics.csv"
+    - "per_group_metrics.csv"
+    - "predictions.parquet"
+    - "paired_encoder_differences.csv"
+    - "baseline_comparisons.csv"
+    - "REPORT.md"
+
+  primary_comparisons:
+    - "CPT_vs_Scratch_same_corpus"
+    - "single_domain_vs_mixed_domain"
+    - "pretraining_budget_effect"
+    - "public_pretrained_vs_random_initialization"
+    - "paired_encoder_differences"
+
+  interpretation_rules:
+    - "Do not average raw MAE and BA across different tasks."
+    - "Report task-specific normalized or relative improvements separately."
+    - "Report group-level uncertainty."
+    - "Disclose one pretraining seed."
+    - "Do not interpret head repetitions as pretraining seed robustness."
+    - "Separate exploratory pilot results from final encoder comparisons."
+    - "Report external domain-specific baselines separately."
+    - "Do not claim causal effects beyond the controlled comparisons."
+
+  final_questions:
+    - "Does CPT outperform Scratch under the same corpus and budget?"
+    - "Does mixed-domain pretraining improve downstream representations?"
+    - "Does the effect depend on the downstream manufacturing domain?"
+    - "Does the benefit change with pretraining budget?"
+    - "Are encoder differences consistent across independent groups?"
+    - "Does the embedding provide value beyond simple domain-specific baselines?"

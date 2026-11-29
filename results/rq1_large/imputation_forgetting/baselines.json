@@ -1,0 +1,32 @@
+{
+  "pile": {
+    "mean": {
+      "pile_loss": 0.9994048937039869,
+      "pile_anomaly": 0.9872252442038889,
+      "pile_autoformer": 1.023618385118231,
+      "pile_classification": 0.9985574444436165,
+      "pile_monash": 1.007375903401682
+    },
+    "linear": {
+      "pile_loss": 0.3828866030890146,
+      "pile_anomaly": 0.630409231862214,
+      "pile_autoformer": 0.5140664928154661,
+      "pile_classification": 0.21315962394030613,
+      "pile_monash": 0.8251896413911446
+    }
+  },
+  "general": {
+    "ETTh1": {
+      "mean": 0.9991785961340822,
+      "linear": 0.9344831028685061
+    },
+    "weather": {
+      "mean": 1.0035328674721709,
+      "linear": 0.20657956054899718
+    },
+    "exchange_rate": {
+      "mean": 1.0075750714434408,
+      "linear": 0.13640008244589638
+    }
+  }
+}

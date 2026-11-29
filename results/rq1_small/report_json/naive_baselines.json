@@ -1,0 +1,118 @@
+{
+ "tep": {
+  "kind": "classification",
+  "classes": 18,
+  "n_test": 9000,
+  "stratified_macro_f1": 0.05563722887934428,
+  "stratified_macro_f1_sd": 0.002387597439199775,
+  "stratified_macro_f1_analytic": 0.05555555555555555,
+  "stratified_accuracy": 0.05555555555555555,
+  "uniform_macro_f1": 0.05540734065570197,
+  "uniform_accuracy": 0.05555555555555555,
+  "majority_macro_f1": 0.005847953216374269,
+  "majority_accuracy": 0.05555555555555555
+ },
+ "sk_chemical": {
+  "kind": "classification",
+  "classes": 7,
+  "n_test": 1728,
+  "stratified_macro_f1": 0.14233800028400753,
+  "stratified_macro_f1_sd": 0.007978097486334768,
+  "stratified_macro_f1_analytic": 0.1425992161534519,
+  "stratified_accuracy": 0.4051782512958416,
+  "uniform_macro_f1": 0.09530119636466146,
+  "uniform_accuracy": 0.14285714285714285,
+  "majority_macro_f1": 0.10473397570171764,
+  "majority_accuracy": 0.5787037037037037
+ },
+ "turning_chatter": {
+  "kind": "classification",
+  "classes": 3,
+  "n_test": 26923,
+  "stratified_macro_f1": 0.33199073201321677,
+  "stratified_macro_f1_sd": 0.002852515364430468,
+  "stratified_macro_f1_analytic": 0.33200338130119783,
+  "stratified_accuracy": 0.5346917834718596,
+  "uniform_macro_f1": 0.2878906257994662,
+  "uniform_accuracy": 0.3333333333333333,
+  "majority_macro_f1": 0.26494176980982864,
+  "majority_accuracy": 0.6595104557441592
+ },
+ "hydraulic_system": {
+  "kind": "classification",
+  "classes": 3,
+  "n_test": 18963,
+  "stratified_macro_f1": 0.33316484210473085,
+  "stratified_macro_f1_sd": 0.0034925386081430094,
+  "stratified_macro_f1_analytic": 0.3333330245090234,
+  "stratified_accuracy": 0.33334619291951184,
+  "uniform_macro_f1": 0.33308912863114787,
+  "uniform_accuracy": 0.3333333333333333,
+  "majority_macro_f1": 0.16751556310130164,
+  "majority_accuracy": 0.3356009070294785
+ },
+ "samyang": {
+  "kind": "forecasting",
+  "persistence_mse": 0.7780414899385153,
+  "persistence_mae": 0.5267408600927371,
+  "zones": [
+   {
+    "mse": 0.7780414899385153,
+    "mae": 0.5267408600927371,
+    "n_test": 276,
+    "horizon": 6
+   }
+  ]
+ },
+ "appliances_energy": {
+  "kind": "forecasting",
+  "persistence_mse": 1.5188943233226706,
+  "persistence_mae": 0.6659506319918268,
+  "zones": [
+   {
+    "mse": 1.5188943233226706,
+    "mae": 0.6659506319918268,
+    "n_test": 1908,
+    "horizon": 144
+   }
+  ]
+ },
+ "tetouan_power": {
+  "kind": "forecasting",
+  "persistence_mse": 1.464397168235081,
+  "persistence_mae": 0.9116480823325602,
+  "zones": [
+   {
+    "mse": 1.4536138051848393,
+    "mae": 0.9713163399943668,
+    "n_test": 5177,
+    "horizon": 144
+   },
+   {
+    "mse": 2.551637551470927,
+    "mae": 1.2879148090990427,
+    "n_test": 5177,
+    "horizon": 144
+   },
+   {
+    "mse": 0.3879401480494764,
+    "mae": 0.4757130979042714,
+    "n_test": 5177,
+    "horizon": 144
+   }
+  ]
+ },
+ "coal_fired_boiler": {
+  "kind": "forecasting",
+  "persistence_mse": 0.6491169835117414,
+  "persistence_mae": 0.5713015942249532,
+  "zones": [
+   {
+    "mse": 0.6491169835117414,
+    "mae": 0.5713015942249532,
+    "n_test": 8571,
+    "horizon": 180
+   }
+  ]
+ }
+}

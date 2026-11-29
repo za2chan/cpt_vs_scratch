@@ -1,0 +1,80 @@
+{
+ "data": {
+  "source": "Borealis doi:10.5683/SP3/ZVTR4B v3.0, file \"1-Open Data_Updated_30_06_2026.zip\" (datafile id 1187117, md5 b05b8bf5bb38d8df280c8a67371a1f74)",
+  "raw_dir": "/mnt/workspace/jaechan_lee/data/mcmaster_tesla2170/raw",
+  "used": "<cell>/<temp>/Drive Cycles/*.mat excluding CC_CV_charge; characterization excluded",
+  "cells": [
+   "m80",
+   "m448-N",
+   "m1000"
+  ],
+  "profiles": [
+   "REORDERED1-8",
+   "HWCUST1",
+   "HWGRADE1"
+  ],
+  "temps_C": [
+   -20,
+   -10,
+   0,
+   10,
+   25,
+   40
+  ],
+  "time_axis": ".mat Time field (s, Arbin test-time counter, relative); TimeStamp is MATLAB datetime object, not decoded",
+  "segment_break": "|dt-1|>0.1 s or non-finite",
+  "input_len": 512,
+  "horizons": [
+   30,
+   96
+  ],
+  "stride": 512,
+  "origins": "shared; 30 s target = first 30 of 96 s target"
+ },
+ "split": {
+  "scheme": "leave-one-cell-out, 3 folds",
+  "validation": "per training cell x temperature, 2 of 10 drive-cycle records (numpy default_rng(42)), whole records; same assignment in every fold"
+ },
+ "persistence": "repeat last input voltage",
+ "ridge": {
+  "form": "y = x_last + b + W(x[:-1]-x_last)",
+  "alphas": "10^[-6:0.5:3]",
+  "fit": "fit split",
+  "select": "min val MSE"
+ },
+ "moment": {
+  "encoders": {
+   "moment_base_public": {
+    "checkpoint": "vanilla",
+    "hf_model": "AutonLab/MOMENT-1-base",
+    "hf_revision": "5e44b0ea26376a176360f87831124e018f876d96",
+    "condition": "public MOMENT-1-base (Time-series Pile), no manufacturing pretraining"
+   },
+   "mixed65_v3_base": {
+    "checkpoint": "/mnt/workspace/jaechan_lee/project/final_retrain_v3/checkpoints/kamp_awesome_final_v3_nomax_base/checkpoint_moment_joint_final.pth",
+    "hf_model": "AutonLab/MOMENT-1-base",
+    "hf_revision": "5e44b0ea26376a176360f87831124e018f876d96",
+    "condition": "MOMENT-1-base continued pretraining on the 65-domain mixed manufacturing corpus (final_retrain_v3, loader v6); NOT the planned 'cutting+bearing+battery' condition"
+   }
+  },
+  "protocol": "cpt_vs_scratch/eval_tuned/protocol.json (Table 7), forecasting branch",
+  "input": "global z-score (fold fit split mean/std) -> MOMENT RevIN (512 past points) -> frozen encoder, bf16 autocast",
+  "features": "64 patch embeddings x 768, time order, flattened (49152)",
+  "head": "Dropout 0.1 + Linear(49152,H), RevIN de-norm",
+  "train": "AdamW wd .01, clip .5, OneCycle pct .3, 20 epochs, patience 3, loss MSE (scaled units)",
+  "grid": "LR {1e-5,5e-5,1e-4,5e-4,1e-3,5e-3,1e-2,5e-2,1e-1} x batch {128,256}, tune seed 42",
+  "select": "val MSE; best epoch restored",
+  "head_seeds": [
+   42,
+   43,
+   44
+  ],
+  "deviation": "head forward fp32, TF32 disabled (protocol used bf16 autocast)"
+ },
+ "metric": {
+  "primary": "MAE (mV) over full trajectory, per test cell, then equal-weight mean of 3 cells; MOMENT = mean over 3 head seeds",
+  "improvement": "persistence MAE - model MAE (same windows)",
+  "current_bins": "dI_max_h = max_{k<h}|I[t+k]-I[t-1]|; high if >= q75 (also q90) of training-cell windows of the fold; test current used only for post-hoc binning"
+ },
+ "env": "/mnt/workspace/jaechan_lee/project/cu128_env (torch 2.11+cu128), TORCH_ALLOW_TF32_CUBLAS_OVERRIDE=0, server02 GPU0"
+}

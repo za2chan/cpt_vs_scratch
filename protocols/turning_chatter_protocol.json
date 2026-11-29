@@ -1,0 +1,74 @@
+{
+ "fixed_at": "2026-11-16 (KST), before any encoder result on this protocol was computed",
+ "purpose": "Turning Chatter as an auxiliary machining downstream (does NOT replace CNC). Pilot = 16 encoders; expand to all 86 only if encoder differences exceed fold noise.",
+ "data": {
+  "root": "/mnt/data/MFM_data/awesome_industrial_dataset/Turning Dataset for Chatter Diagnosis/csv_output",
+  "signal": "acceleration_x (10 kHz, filtered/downsampled processed release), float32, no extra scaling (MOMENT RevIN per window)",
+  "classes": {
+   "s": 0,
+   "i": 1,
+   "c": 2
+  },
+  "excluded": "u (unknown) files",
+  "n_files": 81,
+  "group": "experiment = (stickout, rpm, doc); suffix (_2, s) does not create a new experiment"
+ },
+ "units": {
+  "window": "non-overlapping 512 samples from file start",
+  "chunk": "8 consecutive windows (4096 samples, 0.41 s); remainder dropped; chunk embedding = mean of the 8 window embeddings (each = mean over 64 patches, fe_common.enc_windows)",
+  "file": "prediction = argmax of mean predicted class probability over the file's chunks"
+ },
+ "cv": {
+  "outer": "StratifiedGroupKFold(5, shuffle) on chunks, y=chunk class, groups=experiment; 10 repeats r=0..9, repeat r uses the first seed in range(1000r, 1000r+100) where every test fold contains all 3 classes (decided from labels only)",
+  "inner": "downstream_pilots/common_eval.nested_cv: 4-fold StratifiedGroupKFold over outer-training experiments, C grid 10^[-4:0.5:3], selection by inner chunk balanced accuracy, ties -> smaller C",
+  "head": "StandardScaler + L2 multinomial LogisticRegression (same as Paderborn/CNC/McMaster pilots)"
+ },
+ "metrics": {
+  "primary": "file-level macro-F1 over the 81 out-of-fold file predictions, per repeat; reported as mean and SD over the 10 repeats",
+  "secondary": [
+   "chunk-level macro-F1",
+   "chunk-level balanced accuracy",
+   "file-level balanced accuracy"
+  ],
+  "paired": "encoder A - B: per-repeat difference of primary (mean, SD, #repeats A>B) + experiment-cluster bootstrap (2000) on repeat-averaged OOF file probabilities",
+  "amendment_2026-11-17": {
+   "change": "primary metric file-level macro-F1 -> chunk_fw = chunk-level macro-F1 with sample weight 1/(#chunks in the chunk's file) (each labeled file/segment equal total weight; prediction per 0.41 s chunk)",
+   "when": "2026-11-17 KST, AFTER all 86 encoders were evaluated and after file/chunk/chunk_fw were compared on saved OOF predictions",
+   "reason": "user decision: real-time monitoring predicts per chunk, and the question of interest is per-condition (run) performance, so runs get equal weight; unweighted chunk would weight the dataset recording design (long 2inch/320rpm stable files)",
+   "disclosure": "post-hoc change; conclusions (all trained > fft; M-containing corpora ahead from 8k; CPT advantage only at small N; no encoder clearly above ZERO_BASE) were identical under file, chunk and chunk_fw before the change",
+   "sensitivity": [
+    "file-level macro-F1 (original primary)",
+    "unweighted chunk macro-F1"
+   ],
+   "paired_bootstrap": "experiment-cluster bootstrap (2000) on repeat-averaged OOF chunk probabilities, chunk weight = 1/(#chunks in file) x experiment multiplicity"
+  }
+ },
+ "conditions": {
+  "primary": "emb = 512-d chunk embedding only (consistent with other tasks)",
+  "secondary": "emb+amp = emb + chunk log-std of raw signal (RevIN removes amplitude, which audit showed to be label-relevant)"
+ },
+ "baselines": {
+  "amp": "chunk log-std (1-d)",
+  "fft": "16 log band-power ratios (geomspace bands over 512-pt rFFT, Hann, averaged over the chunk's 8 windows) + log-std (= audit spectral features)",
+  "stats": "per-chunk mean, std, rms, skew, kurtosis, p2p, crest factor, abs-mean, shape factor, impulse factor (log where positive)"
+ },
+ "pilot_encoders": [
+  "ZERO_BASE@N000000",
+  "ZERO_RANDOM@N000000",
+  "R_CPT@N016000",
+  "R_Scratch@N016000",
+  "M_CPT@N016000",
+  "M_Scratch@N016000",
+  "B_CPT@N016000",
+  "B_Scratch@N016000",
+  "RM_CPT@N016000",
+  "RM_Scratch@N016000",
+  "RB_CPT@N016000",
+  "RB_Scratch@N016000",
+  "MB_CPT@N016000",
+  "MB_Scratch@N016000",
+  "RMB_CPT@N016000",
+  "RMB_Scratch@N016000"
+ ],
+ "noise_check": "expand to all budgets only if the spread of encoder means (primary) clearly exceeds the per-encoder repeat SD and paired CIs exclude 0 for some CPT-vs-SCR pairs"
+}

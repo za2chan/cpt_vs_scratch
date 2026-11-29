@@ -1,0 +1,16 @@
+# Verified on the source server (2026-10-16) with code b112432
+# Install torch matching the target server's CUDA first if needed.
+torch==2.14.1
+transformers==4.57.6
+numpy==1.26.4
+pandas==2.3.3
+pyarrow==25.0.1          # REQUIRED: without it KAMP parquet loading silently yields 0 files
+scikit-learn>=1.6,<2
+pyyaml
+matplotlib
+tqdm
+scipy
+pyreadr
+chronos-forecasting>=2,<3
+accelerate>=0.34,<2
+# then:  pip install --no-deps momentfm==0.1.4

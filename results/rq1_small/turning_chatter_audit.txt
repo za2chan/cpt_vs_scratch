@@ -1,0 +1,93 @@
+  print('   test window share of largest file per class:',te_df.groupby('cls').apply(lambda d:round(d.win64.max()/d.win64.sum(),3)).to_dict())
+== files by class
+{'s': 41, 'c': 21, 'u': 20, 'i': 19}
+
+== experiments (stickout,rpm,doc): 52  | among s/i/c files: 51
+
+== stickout x class (FILES)
+cls        c   i   s   u  All
+stickout                     
+2inch     12   8  19  10   49
+2p5inch    2   4   8   5   19
+3p5inch    2   3   7   4   16
+4p5inch    5   4   7   1   17
+All       21  19  41  20  101
+
+== stickout x class (EXPERIMENTS containing that class)
+cls        c  i   s  u
+stickout              
+2inch     11  8  17  9
+2p5inch    2  4   7  2
+3p5inch    2  2   5  4
+4p5inch    5  4   7  1
+
+== stickout x class (512/64 WINDOWS)
+cls           c      i      s      u     All
+stickout                                    
+2inch     18748   5213  69860  12746  106567
+2p5inch    2036   5458  12196   2941   22631
+3p5inch    1060   1022   6246   2352   10680
+4p5inch    7872   2362   5611    285   16130
+All       29716  14055  93913  18324  156008
+
+== stickout x rpm (experiments, s/i/c)
+rpm       320   425   570   770   1030
+stickout                              
+2inch       10     6     4     4     0
+2p5inch      0     0     8     2     0
+3p5inch      0     0     2     3     1
+4p5inch      0     0     2     1     8
+
+== labels per experiment: {1: 26, 2: 19, 3: 2, 4: 5}
+   adjacent segment pairs in same experiment: 49  time-contiguous (gap<1ms): 49
+   experiments with >1 class: 26
+   [('2inch|320|005', 'icsu'), ('2inch|320|010', 'siu'), ('2inch|320|020', 'sus'), ('2inch|320|050', 'sus'), ('2inch|425|017', 'usu'), ('2inch|425|020', 'iscu'), ('2inch|425|025', 'ic'), ('2inch|570|002', 'icsu'), ('2inch|570|005', 'icsu'), ('2inch|570|010', 'ic'), ('2inch|770|001', 'ic'), ('2inch|770|002', 'cuc'), ('2p5inch|570|005', 'su'), ('2p5inch|570|014', 'ci'), ('2p5inch|570|015', 'ususuu'), ('2p5inch|570|015s', 'ic'), ('2p5inch|770|005', 'si'), ('3p5inch|570|025', 'sus'), ('3p5inch|570|030', 'su'), ('3p5inch|770|010', 'sisi'), ('3p5inch|770|015', 'scui'), ('4p5inch|1030|010', 'ci'), ('4p5inch|1030|013', 'is'), ('4p5inch|1030|014', 'is'), ('4p5inch|570|035', 'sc'), ('4p5inch|570|040', 'scu')]
+
+== split files: {'train': 57, 'test': 17, 'val': 7}  test windows: 26923
+   test files whose experiment also appears in train: 10 / 17  | time-contiguous with a train segment: 4
+       file stickout cls  win64  exp_in_train  adjacent_to_train
+ c_1030_015  4p5inch   c    871         False              False
+  c_570_035  4p5inch   c   3557          True               True
+  c_570_040  4p5inch   c   2043         False              False
+  c_770_002    2inch   c    578          True              False
+ i_1030_014  4p5inch   i    432         False              False
+  i_425_020    2inch   i   1164          True              False
+  i_570_002    2inch   i    237          True               True
+  i_770_015  3p5inch   i    285          True              False
+  s_320_020    2inch   s   1555          True              False
+  s_320_030    2inch   s   7805         False              False
+  s_320_050    2inch   s   1946          True              False
+  s_425_015    2inch   s   1946         False              False
+  s_425_020    2inch   s    188          True               True
+  s_570_003  2p5inch   s   3118         False              False
+s_570_015_2  2p5inch   s    432          True              False
+  s_570_040  4p5inch   s    578         False              False
+s_770_010_2  3p5inch   s    188          True               True
+   test windows by class: {'c': 7049, 'i': 2118, 's': 17756}  test files by class: {'s': 9, 'c': 4, 'i': 4}
+   test window share of largest file per class: {'c': 0.505, 'i': 0.55, 's': 0.44}
+
+== baselines on the SAME eval split (train+val -> test, window macro-F1, stride 64)
+   logstd_only/LR                      F1=0.4151
+   logstd_only/GBT                     F1=0.3811
+   spectral_shape_only(no amp)/GBT     F1=0.6379
+   logstd+spectrum/LR                  F1=0.5749
+   logstd+spectrum/GBT                 F1=0.5545
+   file-bootstrap 95% CI of logstd+spectrum/GBT test F1: [0.383 0.751]
+
+== split-to-split variance: 10 random stratified FILE splits (logstd+spectrum/GBT)
+   file split   F1 mean 0.674 sd 0.064 min 0.577 max 0.776
+   experiment-grouped split F1 mean 0.657 sd 0.086 min 0.465 max 0.782
+
+== leave-one-stickout-out (logstd+spectrum/GBT and logstd-only/GBT)
+   held-out 2inch    files=39 classes=['c', 'i', 's'] windows={'c': 18748, 'i': 5213, 's': 69860}  F1(all)=0.504 F1(std)=0.410
+   held-out 2p5inch  files=14 classes=['c', 'i', 's'] windows={'c': 2036, 'i': 5458, 's': 12196}  F1(all)=0.537 F1(std)=0.649
+   held-out 3p5inch  files=12 classes=['c', 'i', 's'] windows={'c': 1060, 'i': 1022, 's': 6246}  F1(all)=0.586 F1(std)=0.559
+   held-out 4p5inch  files=16 classes=['c', 'i', 's'] windows={'c': 7872, 'i': 2362, 's': 5611}  F1(all)=0.407 F1(std)=0.258
+
+== median file std (x1e3) by stickout x class
+cls           c     i     s     u
+stickout                         
+2inch     12.28  3.45  2.24  3.44
+2p5inch    7.06  2.86  1.86  2.69
+3p5inch    6.25  2.97  2.06  2.85
+4p5inch    3.76  3.48  2.91  2.48

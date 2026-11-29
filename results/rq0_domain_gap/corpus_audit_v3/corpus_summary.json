@@ -1,0 +1,590 @@
+{
+ "run": {
+  "id": "kamp_awesome_final_post_nomax_{small,base,large}",
+  "log_dir": "/mnt/workspace/jaechan_lee/project/final_retrain/checkpoints/logs/20261018_040512",
+  "cache": "/mnt/data/MFM_data/_cache/awesome_windows/awesome_seq512_stride512_12209aba6fbe",
+  "config_hash": "12209aba6fbe6fc5a077af1989c957d3"
+ },
+ "verification": {
+  "awesome_rebuild_bit_exact_vs_cache": false,
+  "awesome_rebuild": {
+   "cache_n_train": null,
+   "cache_n_val": null,
+   "rebuilt_train": 12063332,
+   "rebuilt_val": 750923,
+   "train_mismatch_windows": null,
+   "val_mismatch_windows": null,
+   "changed_part": {
+    "cache_dir": "/mnt/data/MFM_data/_cache/awesome_windows/awesome_seq512_stride512_12209aba6fbe",
+    "cache_n_train": null,
+    "cache_n_val": null,
+    "rebuilt_train": 3503975,
+    "rebuilt_val": 405453,
+    "train_mismatch_windows": 0,
+    "val_mismatch_windows": 0,
+    "train_overflow": 0,
+    "val_overflow": 0,
+    "first_train_mismatch": null,
+    "first_val_mismatch": null,
+    "pad_lengths_identical": null,
+    "n_padded_train": 115885,
+    "gap_pieces": 86165,
+    "gap_pieces_dropped": 30316,
+    "nonfinite_dropped": 1,
+    "nonfinite_by_domain": {
+     "3W": 1
+    },
+    "config_hash_recomputed": "9b7280b889c333bb5b64e093a45b9745",
+    "cache_config_hash": null,
+    "code_dir": "/mnt/workspace/jaechan_lee/project/final_retrain_v2",
+    "mode": "v2 (no cache comparison)",
+    "seconds": 2318
+   },
+   "unchanged_part_source": "outputs/rebuild (bit-exact vs run cache)"
+  },
+  "kamp_rebuild": {
+   "note": "KAMP read by the Awesome loader in v2; included in 'awesome' counts"
+  },
+  "kamp_per_file_vs_preflight_log": "see audit_report.md (257/257 file lines identical)",
+  "sum_dataset_eq_sum_route_eq_total": true,
+  "total_eq_loader_len": {
+   "rebuilt": [
+    12063332,
+    750923
+   ],
+   "note": "v2: no training log yet; compare with the v2 preflight when the cache is built"
+  }
+ },
+ "definitions": {
+  "dataset": "one Awesome/post_awesome top-level folder, or one KAMP top-level folder",
+  "train_contributing": ">=1 training window in the run",
+  "window": "univariate float32 window of 512 steps (one channel of one segment piece)",
+  "segment": "unit after entity / batch / flight split (A/T strategies: one file = one segment)",
+  "val_ratio": "N_val / (N_train + N_val)",
+  "train_share": "dataset training windows / all training windows (KAMP + Awesome + Additional)",
+  "scalar_values_contributing_segments": "finite values in the cleaned [T,F] arrays of segments that produced >=1 window (Awesome: sum of NaN-free column pieces; KAMP: rows x kept columns)",
+  "multivariate_rows_contributing_segments": "sum of T over contributing segments (after split and cleaning, before windowing)",
+  "window_input_positions": "(N_train + N_val) x 512"
+ },
+ "totals": {
+  "train_windows": 12063332,
+  "val_windows": 750923,
+  "val_ratio": 0.05860059753766411,
+  "datasets_train_contributing": 65,
+  "datasets_val_only": 0,
+  "datasets_zero_windows_allowed_by_config": 14,
+  "by_route": {
+   "Additional public datasets": {
+    "datasets_train_contributing": 2,
+    "datasets_val_only": 0,
+    "datasets_zero_windows": 0,
+    "train_windows": 1270949,
+    "val_windows": 110216,
+    "val_ratio": 0.07979929986641712,
+    "train_share": 0.10535638080755798,
+    "padded_train": 0
+   },
+   "Awesome": {
+    "datasets_train_contributing": 49,
+    "datasets_val_only": 0,
+    "datasets_zero_windows": 12,
+    "train_windows": 10485732,
+    "val_windows": 616484,
+    "val_ratio": 0.05552801350649276,
+    "train_share": 0.8692235279606,
+    "padded_train": 115885
+   },
+   "KAMP": {
+    "datasets_train_contributing": 14,
+    "datasets_val_only": 0,
+    "datasets_zero_windows": 2,
+    "train_windows": 306651,
+    "val_windows": 24223,
+    "val_ratio": 0.07320913701288104,
+    "train_share": 0.025420091231842083,
+    "padded_train": 0
+   }
+  },
+  "max_share": {
+   "dataset": "NASA_21_N-CMAPSS Turbofan Engine Degradation (was mislabeled Battery)",
+   "train_windows": 2548627,
+   "share": 0.21127056770053249
+  },
+  "top5_share": 0.6405871114216206,
+  "top10_share": 0.876206010080797,
+  "top15_share": 0.9466293392240221,
+  "padded_train": 115885,
+  "padded_val": 0,
+  "padded_train_ratio": 0.009606384040495611,
+  "window_input_positions": 6560898560,
+  "padded_positions": 1390620,
+  "interpolated_positions_in_windows": 2924424,
+  "edgefilled_positions_in_windows": 677,
+  "multivariate_rows_contributing_segments": 1574434717,
+  "scalar_values_contributing_segments": 7153894838,
+  "raw_bytes_contributing_files": 30054007993,
+  "files_contributing": 15962,
+  "segments_contributing": 171059,
+  "cache_bytes_awesome_train_val": 26147270656
+ },
+ "sampler": {
+  "loader": "DataLoader(shuffle=True, drop_last=True, batch_size=2048), RandomSampler without replacement; no WeightedRandomSampler (data_source awesome with post_awesome and KAMP as extra roots)",
+  "steps_per_epoch": 5890,
+  "epochs": 2,
+  "samples_consumed_per_epoch": 12062720,
+  "dropped_per_epoch_by_drop_last": 612,
+  "samples_consumed_total": 24125440,
+  "unique_training_windows": 12063332,
+  "which_windows_dropped": "unverified (shuffle order not logged); expected windows never drawn in both epochs = (dropped)^2/N",
+  "expected_never_drawn": 0.031048138275561014,
+  "nan_inf_skipped_steps": null,
+  "status": "planned (v2 corpus not trained yet; batch 2048, drop_last, 2 epochs)"
+ },
+ "ksic_final": {
+  "definition": "KSIC 10th rev. section C two-digit division; workbook 도메인 label mapped by name, replaced for reviewed datasets (scripts/ksic_review.csv)",
+  "divisions": 12,
+  "by_division": {
+   "C10": {
+    "datasets": 4,
+    "reviewed": 0,
+    "train_windows": 17489
+   },
+   "C19": {
+    "datasets": 4,
+    "reviewed": 1,
+    "train_windows": 950321
+   },
+   "C20": {
+    "datasets": 2,
+    "reviewed": 0,
+    "train_windows": 32408
+   },
+   "C21": {
+    "datasets": 1,
+    "reviewed": 0,
+    "train_windows": 222000
+   },
+   "C22": {
+    "datasets": 2,
+    "reviewed": 0,
+    "train_windows": 119798
+   },
+   "C24": {
+    "datasets": 1,
+    "reviewed": 0,
+    "train_windows": 469
+   },
+   "C25": {
+    "datasets": 8,
+    "reviewed": 0,
+    "train_windows": 143249
+   },
+   "C26": {
+    "datasets": 4,
+    "reviewed": 1,
+    "train_windows": 248191
+   },
+   "C27": {
+    "datasets": 4,
+    "reviewed": 2,
+    "train_windows": 389578
+   },
+   "C28": {
+    "datasets": 11,
+    "reviewed": 2,
+    "train_windows": 1530440
+   },
+   "C29": {
+    "datasets": 21,
+    "reviewed": 2,
+    "train_windows": 4997531
+   },
+   "C31": {
+    "datasets": 3,
+    "reviewed": 2,
+    "train_windows": 3411858
+   }
+  },
+  "reviewed": {
+   "NASA_21_N-CMAPSS Turbofan Engine Degradation (was mislabeled Battery)": {
+    "ksic": "C31",
+    "source": "review accepted 2026-10-28 (C only)"
+   },
+   "Bosch CNC Machining": {
+    "ksic": "C29",
+    "source": "review accepted 2026-10-28 (C only)"
+   },
+   "PHM2018 Ion Mill Etching": {
+    "ksic": "C26",
+    "source": "review accepted 2026-10-28 (C only)"
+   },
+   "Individual Household Electric Power Consumption": {
+    "ksic": "C28",
+    "source": "review accepted 2026-10-28 (C only)"
+   },
+   "Beijing PM2.5 Data": {
+    "ksic": "C27",
+    "source": "review accepted 2026-10-28 (C only)"
+   },
+   "Air Quality": {
+    "ksic": "C27",
+    "source": "review accepted 2026-10-28 (C only)"
+   },
+   "Business and Industry Reports": {
+    "ksic": "C29",
+    "source": "user decision 2026-10-28"
+   },
+   "sml2010": {
+    "ksic": "C28",
+    "source": "review accepted 2026-10-28 (C only)"
+   },
+   "CMAPSS Jet Engine Simulated Data": {
+    "ksic": "C31",
+    "source": "review accepted 2026-10-28 (C only)"
+   },
+   "Brent Oil Prices": {
+    "ksic": "C19",
+    "source": "review accepted 2026-10-28 (C only)"
+   }
+  }
+ },
+ "duplicates_within_pretraining": {
+  "windows_total": 12814255,
+  "distinct_windows": 12256461,
+  "windows_in_duplicate_groups": 729031,
+  "redundant_copies": 557794,
+  "groups_spanning_train_and_val": 1725,
+  "windows_in_train_val_spanning_groups": 31483,
+  "groups_spanning_datasets": 101,
+  "by_dataset_redundant": {
+   "NASA_21_N-CMAPSS Turbofan Engine Degradation (was mislabeled Battery)": 405603,
+   "NASA_15_High-Intensity Radiated Field (HIRF) Battery": 179291,
+   "3W": 49876,
+   "PHM2018 Ion Mill Etching": 36809,
+   "KAMP/9_전자부품(배터리팩) 품질보증 AI 데이터셋": 27508,
+   "GREEND": 12030,
+   "Plastic Extrusion Defects": 7055,
+   "Quality Prediction in a Mining Process": 1574,
+   "Panasonic 18650PF Li-ion Battery Data": 1243,
+   "NASA_5_Batteries": 1231,
+   "Gas sensor array temperature modulation": 1210,
+   "KAMP/11_전자부품(배터리팩) 예지보전 AI 데이터셋": 1076,
+   "IndPenSim – Industrial Penicillin Fermentation Simulator Dataset": 941,
+   "Production Plant Data for Condition Monitoring": 852,
+   "ManyWells": 605,
+   "KAMP/1_사출성형기AI데이터셋": 527,
+   "Degradation Measurement of Robot Arm Position Accuracy": 475,
+   "Renewable power plants": 366,
+   "Genesis Pick-and-Place Demonstrator Dataset": 310,
+   "Multi-stage continuous-flow manufacturing process": 119,
+   "Electricity Load Diagrams 2011-2014": 79,
+   "Steel Industry datasets": 68,
+   "One Year Industrial Component Degradation": 64,
+   "KAMP/16_표면처리 자원최적화 AI 데이터셋": 44,
+   "NASA_18_Fatigue Crack Growth in Aluminum Lap Joint": 38,
+   "Individual Household Electric Power Consumption": 15,
+   "KAMP/6_자원최적화AI데이터셋": 9,
+   "KAMP/12_화장품 품질보증 AI 데이터셋": 5,
+   "CNC Mill Tool Wear": 4,
+   "IoT-Integrated Predictive Maintenance Dataset": 3,
+   "Versatile Production System": 1
+  },
+  "cross_dataset_pairs": {
+   "KAMP/9_전자부품(배터리팩) 품질보증 AI 데이터셋|Plastic Extrusion Defects": 637,
+   "Gas sensor array temperature modulation|KAMP/9_전자부품(배터리팩) 품질보증 AI 데이터셋": 228,
+   "Plastic Extrusion Defects|Quality Prediction in a Mining Process": 157,
+   "3W|Gas sensor array temperature modulation|KAMP/9_전자부품(배터리팩) 품질보증 AI 데이터셋": 127,
+   "KAMP/9_전자부품(배터리팩) 품질보증 AI 데이터셋|Quality Prediction in a Mining Process": 109,
+   "KAMP/9_전자부품(배터리팩) 품질보증 AI 데이터셋|Plastic Extrusion Defects|Quality Prediction in a Mining Process": 109,
+   "Gas sensor array temperature modulation|Plastic Extrusion Defects": 90,
+   "3W|Gas sensor array temperature modulation": 84,
+   "KAMP/1_사출성형기AI데이터셋|KAMP/9_전자부품(배터리팩) 품질보증 AI 데이터셋": 79,
+   "KAMP/16_표면처리 자원최적화 AI 데이터셋|KAMP/6_자원최적화AI데이터셋": 53,
+   "KAMP/9_전자부품(배터리팩) 품질보증 AI 데이터셋|Renewable power plants": 39,
+   "Gas sensor array temperature modulation|Quality Prediction in a Mining Process": 36,
+   "KAMP/1_사출성형기AI데이터셋|KAMP/9_전자부품(배터리팩) 품질보증 AI 데이터셋|Plastic Extrusion Defects": 31,
+   "Plastic Extrusion Defects|Renewable power plants": 27,
+   "Gas sensor array temperature modulation|KAMP/1_사출성형기AI데이터셋": 14,
+   "Gas sensor array temperature modulation|KAMP/1_사출성형기AI데이터셋|KAMP/9_전자부품(배터리팩) 품질보증 AI 데이터셋": 14,
+   "3W|Quality Prediction in a Mining Process": 11,
+   "Gas sensor array temperature modulation|KAMP/1_사출성형기AI데이터셋|KAMP/9_전자부품(배터리팩) 품질보증 AI 데이터셋|Quality Prediction in a Mining Process": 8,
+   "KAMP/1_사출성형기AI데이터셋|KAMP/9_전자부품(배터리팩) 품질보증 AI 데이터셋|Quality Prediction in a Mining Process": 8,
+   "Gas sensor array temperature modulation|KAMP/9_전자부품(배터리팩) 품질보증 AI 데이터셋|Plastic Extrusion Defects": 5,
+   "Multi-stage continuous-flow manufacturing process|Quality Prediction in a Mining Process": 4,
+   "KAMP/1_사출성형기AI데이터셋|Plastic Extrusion Defects": 3,
+   "3W|KAMP/9_전자부품(배터리팩) 품질보증 AI 데이터셋": 2,
+   "3W|KAMP/1_사출성형기AI데이터셋": 2,
+   "3W|Panasonic 18650PF Li-ion Battery Data": 2,
+   "Plastic Extrusion Defects|Versatile Production System": 2
+  },
+  "note": "hash collisions are possible in principle (64-bit); counts are of identical float32 content"
+ },
+ "downstream_heldout_overlap": [
+  {
+   "target": "downstream/anomaly_detection/BATADAL",
+   "files": 3,
+   "numeric_columns_scanned": 132,
+   "offsets_scanned": 593736,
+   "offsets_constant_prefix_skipped": 171384,
+   "matched_offsets": 13,
+   "matched_distinct_pretraining_windows": 6,
+   "matched_offsets_ge_32_unique_values": 0,
+   "matched_pretraining_windows": 38,
+   "errors": NaN
+  },
+  {
+   "target": "downstream/anomaly_detection/High_Storage",
+   "files": 4,
+   "numeric_columns_scanned": 80,
+   "offsets_scanned": 1769420,
+   "offsets_constant_prefix_skipped": 689261,
+   "matched_offsets": 1,
+   "matched_distinct_pretraining_windows": 1,
+   "matched_offsets_ge_32_unique_values": 0,
+   "matched_pretraining_windows": 4,
+   "errors": NaN
+  },
+  {
+   "target": "downstream/anomaly_detection/NoBOOM",
+   "files": 177,
+   "numeric_columns_scanned": 9404,
+   "offsets_scanned": 331411159,
+   "offsets_constant_prefix_skipped": 218720748,
+   "matched_offsets": 2784,
+   "matched_distinct_pretraining_windows": 20,
+   "matched_offsets_ge_32_unique_values": 0,
+   "matched_pretraining_windows": 4471,
+   "errors": NaN
+  },
+  {
+   "target": "downstream/anomaly_detection/Plant_Fault",
+   "files": 193,
+   "numeric_columns_scanned": 576,
+   "offsets_scanned": 245358831,
+   "offsets_constant_prefix_skipped": 75911492,
+   "matched_offsets": 6,
+   "matched_distinct_pretraining_windows": 1,
+   "matched_offsets_ge_32_unique_values": 0,
+   "matched_pretraining_windows": 6,
+   "errors": NaN
+  },
+  {
+   "target": "downstream/classification/Hydraulic_System",
+   "files": 8,
+   "numeric_columns_scanned": 33,
+   "offsets_scanned": 98414337,
+   "offsets_constant_prefix_skipped": 13688462,
+   "matched_offsets": 6,
+   "matched_distinct_pretraining_windows": 1,
+   "matched_offsets_ge_32_unique_values": 0,
+   "matched_pretraining_windows": 24,
+   "errors": NaN
+  },
+  {
+   "target": "downstream/classification/TEP",
+   "files": 4,
+   "numeric_columns_scanned": 110,
+   "offsets_scanned": 40093790,
+   "offsets_constant_prefix_skipped": 1442997,
+   "matched_offsets": 26,
+   "matched_distinct_pretraining_windows": 23,
+   "matched_offsets_ge_32_unique_values": 0,
+   "matched_pretraining_windows": 30,
+   "errors": "TEP_Faulty_Testing_faulty_testing.parquet: Could not open Parquet input source '<Buffer>': Parquet magic bytes not found in footer. Either the file is corrupted or this is not a parquet file. | TEP_Faulty_Training_faulty_training.parquet: Could not open Parquet input source '<Buffer>': Parquet magic bytes not found in footer. Either the file is corrupted or this is not a parquet file."
+  },
+  {
+   "target": "downstream/classification/Turning_Chatter",
+   "files": 101,
+   "numeric_columns_scanned": 202,
+   "offsets_scanned": 19963228,
+   "offsets_constant_prefix_skipped": 0,
+   "matched_offsets": 0,
+   "matched_distinct_pretraining_windows": 0,
+   "matched_offsets_ge_32_unique_values": 0,
+   "matched_pretraining_windows": 0,
+   "errors": NaN
+  },
+  {
+   "target": "downstream/forecasting/Appliances_Energy",
+   "files": 1,
+   "numeric_columns_scanned": 28,
+   "offsets_scanned": 538272,
+   "offsets_constant_prefix_skipped": 20919,
+   "matched_offsets": 0,
+   "matched_distinct_pretraining_windows": 0,
+   "matched_offsets_ge_32_unique_values": 0,
+   "matched_pretraining_windows": 0,
+   "errors": NaN
+  },
+  {
+   "target": "downstream/forecasting/Coal_Fired_Boiler",
+   "files": 2,
+   "numeric_columns_scanned": 30,
+   "offsets_scanned": 2576670,
+   "offsets_constant_prefix_skipped": 49643,
+   "matched_offsets": 0,
+   "matched_distinct_pretraining_windows": 0,
+   "matched_offsets_ge_32_unique_values": 0,
+   "matched_pretraining_windows": 0,
+   "errors": "._xinan_completed_data.csv: 'utf-8' codec can't decode byte 0xb0 in position 45: invalid start byte"
+  },
+  {
+   "target": "downstream/forecasting/SAMYANG",
+   "files": 1,
+   "numeric_columns_scanned": 26,
+   "offsets_scanned": 3175354,
+   "offsets_constant_prefix_skipped": 1659347,
+   "matched_offsets": 101,
+   "matched_distinct_pretraining_windows": 12,
+   "matched_offsets_ge_32_unique_values": 0,
+   "matched_pretraining_windows": 149,
+   "errors": NaN
+  },
+  {
+   "target": "downstream/forecasting/Tetouan_Power",
+   "files": 1,
+   "numeric_columns_scanned": 8,
+   "offsets_scanned": 415240,
+   "offsets_constant_prefix_skipped": 0,
+   "matched_offsets": 0,
+   "matched_distinct_pretraining_windows": 0,
+   "matched_offsets_ge_32_unique_values": 0,
+   "matched_pretraining_windows": 0,
+   "errors": NaN
+  },
+  {
+   "target": "heldout_folder/Appliances Energy Prediction",
+   "files": 1,
+   "numeric_columns_scanned": 28,
+   "offsets_scanned": 538272,
+   "offsets_constant_prefix_skipped": 20919,
+   "matched_offsets": 0,
+   "matched_distinct_pretraining_windows": 0,
+   "matched_offsets_ge_32_unique_values": 0,
+   "matched_pretraining_windows": 0,
+   "errors": NaN
+  },
+  {
+   "target": "heldout_folder/BATADAL Water SCADA Cyber-Attack Dataset",
+   "files": 3,
+   "numeric_columns_scanned": 132,
+   "offsets_scanned": 593736,
+   "offsets_constant_prefix_skipped": 171384,
+   "matched_offsets": 13,
+   "matched_distinct_pretraining_windows": 6,
+   "matched_offsets_ge_32_unique_values": 0,
+   "matched_pretraining_windows": 38,
+   "errors": NaN
+  },
+  {
+   "target": "heldout_folder/Coal-Fired Boiler Zhejiang",
+   "files": 2,
+   "numeric_columns_scanned": 30,
+   "offsets_scanned": 2576670,
+   "offsets_constant_prefix_skipped": 49643,
+   "matched_offsets": 0,
+   "matched_distinct_pretraining_windows": 0,
+   "matched_offsets_ge_32_unique_values": 0,
+   "matched_pretraining_windows": 0,
+   "errors": "._xinan_completed_data.csv: 'utf-8' codec can't decode byte 0xb0 in position 45: invalid start byte"
+  },
+  {
+   "target": "heldout_folder/Condition monitoring of hydraulic systems",
+   "files": 8,
+   "numeric_columns_scanned": 33,
+   "offsets_scanned": 98414337,
+   "offsets_constant_prefix_skipped": 13688462,
+   "matched_offsets": 6,
+   "matched_distinct_pretraining_windows": 1,
+   "matched_offsets_ge_32_unique_values": 0,
+   "matched_pretraining_windows": 24,
+   "errors": NaN
+  },
+  {
+   "target": "heldout_folder/High Storage System Anomaly Detection",
+   "files": 4,
+   "numeric_columns_scanned": 80,
+   "offsets_scanned": 1769420,
+   "offsets_constant_prefix_skipped": 689261,
+   "matched_offsets": 1,
+   "matched_distinct_pretraining_windows": 1,
+   "matched_offsets_ge_32_unique_values": 0,
+   "matched_pretraining_windows": 4,
+   "errors": NaN
+  },
+  {
+   "target": "heldout_folder/Plant Fault Detection",
+   "files": 193,
+   "numeric_columns_scanned": 576,
+   "offsets_scanned": 245358831,
+   "offsets_constant_prefix_skipped": 75911492,
+   "matched_offsets": 6,
+   "matched_distinct_pretraining_windows": 1,
+   "matched_offsets_ge_32_unique_values": 0,
+   "matched_pretraining_windows": 6,
+   "errors": NaN
+  },
+  {
+   "target": "heldout_folder/Power Consumption of Tetouan City",
+   "files": 1,
+   "numeric_columns_scanned": 8,
+   "offsets_scanned": 415240,
+   "offsets_constant_prefix_skipped": 0,
+   "matched_offsets": 0,
+   "matched_distinct_pretraining_windows": 0,
+   "matched_offsets_ge_32_unique_values": 0,
+   "matched_pretraining_windows": 0,
+   "errors": NaN
+  },
+  {
+   "target": "heldout_folder/Tennessee Eastman Process Simulation Dataset",
+   "files": 4,
+   "numeric_columns_scanned": 220,
+   "offsets_scanned": 843037580,
+   "offsets_constant_prefix_skipped": 52860347,
+   "matched_offsets": 3072,
+   "matched_distinct_pretraining_windows": 23,
+   "matched_offsets_ge_32_unique_values": 0,
+   "matched_pretraining_windows": 3084,
+   "errors": NaN
+  },
+  {
+   "target": "heldout_folder/Turning Dataset for Chatter Diagnosis",
+   "files": 101,
+   "numeric_columns_scanned": 202,
+   "offsets_scanned": 19963228,
+   "offsets_constant_prefix_skipped": 0,
+   "matched_offsets": 0,
+   "matched_distinct_pretraining_windows": 0,
+   "matched_offsets_ge_32_unique_values": 0,
+   "matched_pretraining_windows": 0,
+   "errors": NaN
+  },
+  {
+   "target": "control_never_trained/AI4I 2020 Predictive Maintenance Dataset",
+   "files": 1,
+   "numeric_columns_scanned": 12,
+   "offsets_scanned": 113868,
+   "offsets_constant_prefix_skipped": 49324,
+   "matched_offsets": 32,
+   "matched_distinct_pretraining_windows": 4,
+   "matched_offsets_ge_32_unique_values": 0,
+   "matched_pretraining_windows": 72,
+   "errors": NaN
+  },
+  {
+   "target": "control_never_trained/AssetOpsBench",
+   "files": 7,
+   "numeric_columns_scanned": 9,
+   "offsets_scanned": 22366,
+   "offsets_constant_prefix_skipped": 8624,
+   "matched_offsets": 0,
+   "matched_distinct_pretraining_windows": 0,
+   "matched_offsets_ge_32_unique_values": 0,
+   "matched_pretraining_windows": 0,
+   "errors": NaN
+  }
+ ],
+ "counter_like_windows_total": null,
+ "corpus_version": "v2 — corrected loader final_retrain_v2 (loader v5), read-only build, not yet trained"
+}

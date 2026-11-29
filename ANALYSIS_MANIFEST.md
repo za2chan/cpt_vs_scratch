@@ -1,0 +1,106 @@
+# Analysis Agent Master Manifest (`ANALYSIS_MANIFEST.md`)
+
+Last refreshed: **2026-11-29 16:45 KST**  
+Purpose: Single-entry handoff document for downstream analysis / paper-writing agents (e.g., Claude). Read this file and [`protocols/DOWNSTREAM_EVAL_PROTOCOL.md`](./protocols/DOWNSTREAM_EVAL_PROTOCOL.md) first before touching any CSV/JSON.
+
+> **Tip for LLM context upload**: Lightweight vector PDFs (~1.1 MiB total) live directly inside `results/*/figures/` and `results/forgetting/`. High-resolution raster PNGs (~12 MiB) are isolated in root [`figures_png/`](./figures_png/) so you can exclude `figures_png/` when attaching this repo to an LLM context window.
+
+---
+
+## 1. Canonical 7-Task Benchmark & Metric Directions
+
+All 7 pure manufacturing downstream tasks use **100% Frozen Encoder + L2-Regularized Linear Probe**:
+
+| Task Key | Display Name | Domain | Type | Primary Metric | Better | Eval Protocol |
+|---|---|---|---|---|:---:|---|
+| `tep` | TEP | Chemical | 18-cls | `macro_f1` | ↑ | Table 7 PyTorch Linear Probe |
+| `sk_chemical` | SK Chemical | Chemical | 7-cls | `macro_f1` | ↑ | Table 7 PyTorch Linear Probe |
+| `hydraulic_system` | Hydraulic System | Hydraulic | 3-cls | `macro_f1` | ↑ | Table 7 PyTorch Linear Probe |
+| `samyang` | Samyang | Process Flow | Forecast (`512→6`) | `mse` | ↓ | Table 7 PyTorch Linear Probe |
+| `coal_fired_boiler` | Coal-Fired Boiler | Power/Boiler | Forecast (`512→180`) | `mse` | ↓ | Table 7 PyTorch Linear Probe |
+| `turning_chatter` | Turning Chatter | Machining | 3-cls (`s/i/c`) | `chunk_fw` | ↑ | Q2 10×5-fold Nested Group CV (L2 LogReg) |
+| `mcmaster` | McMaster Battery | EV Battery | SOC Reg (`0–100%`) | `cell_macro_mae` | ↓ | 3-fold LOCO Closed-form SVD Ridge (`[v_last,v_mean,emb_V,emb_I]`) |
+
+### Critical Protocol Rules (DO NOT VIOLATE IN ANALYSIS)
+1. **Never mix old Table-7 Turning Chatter (`eval_tuned/.../turning_chatter`) with Q2 Turning Chatter (`turning_chatter_eval`)**:
+   - The old Table-7 split had severe experiment leakage (10/17 test files shared experiments with train) and LR-edge instability.
+   - Always use the **Q2 protocol (`chunk_fw`)** results: `results/unified/rq1_small_7tasks_3seed_summary.csv` (uses `q2tc`), `results/unified/rq1_small_per_checkpoint_7tasks.csv`, `results/unified/rq1_large_per_checkpoint_7tasks.csv`, and `results/unified/rq2_turning_chatter_summary_all.csv`.
+2. **Never mix old MLP head results (`cpt_vs_scratch/eval/`) with Table 7 linear probe results (`eval_tuned/`)**:
+   - Only Table 7 linear probe results are included in this repo.
+3. **Head seed counts differ slightly between Small and Large/v3 on Table 7 tasks**:
+   - `rq1_small` (`eval_tuned/fb14112cabd84c55`): **3 head seeds (`42, 43, 44`)**.
+   - `rq1_large` and `v3_scaling`: **5 head seeds (`42, 43, 44, 45, 46`)**.
+   - Turning Chatter (`n=10` CV repeats) and McMaster (`n=3` LOCO cells) are deterministic (0 head-seed variance).
+4. **Sign convention when aggregating across tasks**:
+   - Higher is better (`+1`): `tep`, `sk_chemical`, `hydraulic_system`, `turning_chatter`.
+   - Lower is better (`-1`): `samyang`, `coal_fired_boiler`, `mcmaster`.
+   - Never average raw F1, MSE, and MAE; normalize per task (e.g., pooled `z` or `z_ref` using Small's per-task `SD_seed`, or relative gain vs. Public MOMENT `A0`).
+5. **SK Chemical RevIN caveat**:
+   - `sk_chemical` (`L=16`) suffers from RevIN removing channel DC levels (`0.430/0.444` vs. Raw Linear `0.993` and `stats only` `0.995`; see `results/rq0_domain_gap/eval/sk_revin_stats/`). Keep it in the 7-task table for transparency, and cite the RevIN trade-off analysis explicitly in Discussion.
+
+---
+
+## 2. One-Stop Unified CSV Index (`results/unified/`)
+
+| File | Granularity | Key Columns | Use For |
+|---|---|---|---|
+| `rq1_small_7tasks_3seed_summary.csv` | Task × Budget (`2k–128k`) | `task, N, A1_mean, A1_sd, A2_mean, A2_sd, delta, ci_lo, ci_hi, sig, z, A1_vs_A0, A2_vs_A0` | **Primary RQ1 Small 3-seed 7-task table & pooled z** (uses Q2 TC `q2tc`) |
+| `rq1_small_per_checkpoint_7tasks.csv` | Checkpoint × Task | `label, arm, lr, train_seed, steps, task, metric_name, direction, mean, sd, n_eval_units` | Per-seed / per-LR (`1e-3`, `1e-4`) Small curves, `A0`, `R`, `v3_small` |
+| `rq1_large_per_checkpoint_7tasks.csv` | Checkpoint × Task | `label, arm, lr, train_seed, steps, task, metric_name, direction, mean, sd, n_eval_units` | **Primary RQ1 Large table** — **Main Large CPT = `lr=3e-4`** (matched with Scratch `lr=3e-4`); `cpt_lr1e-5` is LR sensitivity only |
+| `v3_scaling_7tasks_comparison.csv` | Model Size × Task | `size, task, metric, n, vanilla_mean, v3_mean, delta, ci_lo, ci_hi, rel_gain_pct, verdict` | **Scaling / Practical Impact (`v3_{small,base,large}` vs. Vanilla)** |
+| `rq2_fe_all_encoders_1k_16k.csv` | Encoder × Budget (`1k–16k`) | `encoder, corpus, arm, steps, mcmaster_mae, paderborn_ba, cnc_mae, ...` | **RQ2 16-family matrix** (`R/M/B/RM/RB/MB/RMB` × `CPT/SCR`) |
+| `rq2_mb_3seed_summary.csv` | Corpus (`M/B/MB`) × Arm × Budget | 3-seed mean/SD for `M`, `B`, `MB` (`1k–16k`) | **RQ2 multi-seed robustness** |
+| `rq2_unseen5_per_checkpoint.csv` | Checkpoint × Unseen-5 Task | `label, corpus, arm, train_seed, steps, task, mean, sd, rel_gain_vs_a0_pct, z_vs_a0` | **RQ2 Unseen-5 per-checkpoint** (`M/B/MB` × `CPT/Scratch` × 3 seeds × `1k–64k`) |
+| `rq2_unseen5_3seed_summary.csv` | Corpus × Arm × Budget × Task | 3-seed mean/SD, `rel_gain_vs_a0_pct`, `z_vs_a0`, `unseen5_aggregate` | **RQ2 Unseen-5 performance curves & summary tables** |
+| `rq2_scratch_ext_1k_64k.csv` | Corpus × Budget (`1k–64k`) | Long-format Scratch extension (`32k`, `64k`) across tasks | **RQ2 high-budget positive cross-domain transfer (`MB` vs. target-only)** |
+| `rq2_turning_chatter_summary_all.csv` | Encoder × Condition (`emb`, `emb+amp`) | `chunk_fw_mean, chunk_fw_sd, file_mean, chunk_mean` | **RQ2 Turning Chatter (`chunk_fw`)** across all 86 encoders |
+| `rq2_turning_chatter_grid_emb.csv` | Corpus × Arm × Budget (`1k–64k`) | Pivot grid of Turning Chatter `chunk_fw` (`emb`) | Quick RQ2 TC budget lookup |
+| `rq0_linear_probe_summary.csv` | Domain × Task × Baseline/Model | Naive, Seasonal, Raw Linear, `vanilla_large`, `v3_large` | **RQ0 Domain Gap (LP)** + general-domain forgetting check |
+| `rq0_imputation_summary.csv` | Domain × Task × Model | Mean, Linear interp, `vanilla`, `v3` masked MSE | **RQ0 Zero-shot Imputation** |
+| `rq1_large_imputation_forgetting.csv` | Large Checkpoint × Pile/General Split | Zero-shot imputation MSE on Time-Series Pile (34k windows) + General 3 (ETTh1/Weather/Exchange) | **MOMENT-1-Large Catastrophic Forgetting Check** (CPT vs. Scratch vs. Vanilla) |
+| `forgetting_small_imputation.csv` | Small Checkpoint × Pile/General Split | Zero-shot imputation MSE (`0k–128k`) on Pile + General 3 | **MOMENT-1-Small Catastrophic Forgetting (Zero-shot)** |
+| `forgetting_small_head_refit.csv` | Small Checkpoint × Pile/General Split | Frozen-encoder reconstruction head refit on Pile + General 3 (`0k–128k`) | **MOMENT-1-Small Representation-level Forgetting Check (Head-Refit)** |
+| `forgetting_large_head_refit.csv` | Large Checkpoint × Pile/General Split | Frozen-encoder reconstruction head refit on Pile + General 3 (`2k–128k`) | **MOMENT-1-Large Representation-level Forgetting Check (Head-Refit)** |
+
+---
+
+## 3. Additional Rich Raw Artifacts Included
+
+- **Training / Validation Reconstruction Loss Curves (Small 65-domain)**:
+  - `results/rq1_small/report_json/loss_summary.json` (val recon loss & train loss for `A1 1e-3`, `A2 1e-3`, `A1 1e-4`, `2k–128k`)
+- **Cross-Budget Equivalence & Block-Bootstrap CIs (Small)**:
+  - `results/rq1_small/report_json/cross_budget.json`, `bootstrap_table7.json`, `naive_baselines.json`, `svm_compare.json`
+  - `results/rq1_small/seven_task/best_so_far_results_q2tc.json` (best-so-far envelope across 7 tasks)
+- **Regime / Condition OOD Analysis (TEP late-regime, Hydraulic pump leak)**:
+  - `results/rq1_small/report_json/regime_condition_ood_summary.md` and `.json`
+- **RQ0 Deep Details (SK RevIN stats, PatchTST baselines, Forecast skip-residual, Small imputation/forgetting)**:
+  - `results/rq0_domain_gap/REPORT.md`
+  - `results/rq0_domain_gap/eval/sk_revin_stats/{vanilla_large,v3_large}.json`
+  - `results/rq0_domain_gap/eval/patchtst_mfg_{cls,fc,reg}.json`
+- **Corpus Audit & Pile Composition**:
+  - `results/rq0_domain_gap/corpus_audit_v3/{audit_report.md,paper_tables.md,corpus_summary.json,dataset_audit.csv}`
+  - `results/rq0_domain_gap/pile_counts.json`
+- **Checkpoint Provenance & HuggingFace Mapping**:
+  - `checkpoints/HF_CHECKPOINT_MANIFEST.csv` (SHA-256, bytes, group, local path, HF relative path)
+  - `checkpoints/HF_STORAGE_SUMMARY.md`
+
+---
+
+## 4. Known In-Flight Experiments (as of 2026-11-29 15:12 KST)
+
+Completed since initial release (now included in `results/unified/` and `checkpoints/HF_CHECKPOINT_MANIFEST.csv`):
+- `large_cpt_lr3e-4_s0`: `N=2000, 4000, 8000, 16000, 32000, 64000` (all 7 tasks complete)
+- `large_scratch_lr3e-4_s0`: `N=128000` (all 7 tasks complete)
+- Small & Large Catastrophic Forgetting (Zero-Shot Imputation + Frozen-Encoder Head Refit)
+- RQ2 Unseen-5 3-seed evaluation (`results/rq2_domain_composition/q2_unseen5/`)
+
+Currently still running on the cluster:
+1. `large_cpt_lr3e-4_s0` → `N=128000` stage 3 (running on `server02`, ~step 83.4k/115.2k)
+2. `large_data_scaling_125` (12.5% data regime, Large CPT vs. Scratch `s0`, running on `server01`/`server03`)
+
+Once those runs finish and are evaluated, run:
+```bash
+/mnt/workspace/jaechan_lee/project/nomax_env/bin/python src/tools/collect_unified_results.py
+/mnt/workspace/jaechan_lee/project/nomax_env/bin/python src/tools/build_hf_manifest.py --workers 16
+```
+to automatically update `results/unified/rq1_large_per_checkpoint_7tasks.csv` and `checkpoints/HF_CHECKPOINT_MANIFEST.csv`.

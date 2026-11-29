@@ -1,0 +1,64 @@
+{
+ "kind": "regression",
+ "metric": "cell_macro_mae (SOC %)",
+ "gt_verified": "per-cell test n equal to stored vanilla_large",
+ "mean_predictor": {
+  "cell_macro_mae": 22.252031392188943,
+  "per_cell": [
+   {
+    "cell_id": "m1000",
+    "mae": 22.18140469540803,
+    "n": 2065
+   },
+   {
+    "cell_id": "m448-N",
+    "mae": 22.124806514765393,
+    "n": 2630
+   },
+   {
+    "cell_id": "m80",
+    "mae": 22.449882966393407,
+    "n": 2327
+   }
+  ]
+ },
+ "raw_linear": {
+  "cell_macro_mae": 5.296382576000354,
+  "per_cell": [
+   {
+    "cell_id": "m1000",
+    "mae": 5.049911669518378,
+    "rmse": 6.938423127168345,
+    "r2": 0.928147732891592,
+    "n": 2065
+   },
+   {
+    "cell_id": "m448-N",
+    "mae": 5.264248031486634,
+    "rmse": 8.443780987591106,
+    "r2": 0.8936006263236107,
+    "n": 2630
+   },
+   {
+    "cell_id": "m80",
+    "mae": 5.5749880269960475,
+    "rmse": 8.291337310410794,
+    "r2": 0.8994753661327923,
+    "n": 2327
+   }
+  ],
+  "alphas": {
+   "raw_linear|m1000": 1.0,
+   "raw_linear|m448-N": 0.31622776601683794,
+   "raw_linear|m80": 0.31622776601683794
+  },
+  "at_grid_edge": {
+   "raw_linear|m1000": false,
+   "raw_linear|m448-N": false,
+   "raw_linear|m80": false
+  },
+  "n_features": 1026,
+  "features": "[v_last, v_mean] + raw voltage window (512) + raw current window (512); per-column z-score on fit"
+ },
+ "seconds": 3.0913500785827637
+}

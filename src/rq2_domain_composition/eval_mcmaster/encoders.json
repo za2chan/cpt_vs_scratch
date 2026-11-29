@@ -1,0 +1,7 @@
+{
+ "moment_base_public": {"checkpoint": "vanilla", "hf_model": "AutonLab/MOMENT-1-base", "hf_revision": "5e44b0ea26376a176360f87831124e018f876d96",
+   "condition": "public MOMENT-1-base (Time-series Pile), no manufacturing pretraining"},
+ "mixed65_v3_base": {"checkpoint": "/mnt/workspace/jaechan_lee/project/final_retrain_v3/checkpoints/kamp_awesome_final_v3_nomax_base/checkpoint_moment_joint_final.pth",
+   "hf_model": "AutonLab/MOMENT-1-base", "hf_revision": "5e44b0ea26376a176360f87831124e018f876d96",
+   "condition": "MOMENT-1-base continued pretraining on the 65-domain mixed manufacturing corpus (final_retrain_v3, loader v6); NOT the planned 'cutting+bearing+battery' condition"}
+}

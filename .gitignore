@@ -1,0 +1,34 @@
+# Python & OS
+__pycache__/
+*.py[cod]
+*$py.class
+.DS_Store
+*.swp
+*.tmp
+.ipynb_checkpoints/
+
+# Large model weights, caches, raw arrays, logs
+*.pth
+*.pt
+*.safetensors
+*.bin
+*.npy
+*.npz
+*.parquet
+*.h5
+*.mat
+*.tar.gz
+*.zip
+*.log
+
+# Runtime directories
+cache/
+emb_cache/
+embedding_cache/
+runs/
+logs/
+data/
+task_data/
+oof/
+preds/
+*.lock

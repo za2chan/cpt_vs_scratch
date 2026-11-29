@@ -1,0 +1,144 @@
+{
+ "level1": {
+  "paderborn": {
+   "max_abs_diff": 0.0,
+   "mean_abs_diff": 0.0,
+   "min_cosine": 0.9999999999999998,
+   "mean_abs": 0.10740940843826519,
+   "pass": true
+  },
+  "mcmaster": {
+   "v_m1000": {
+    "max_abs_diff": 0.0,
+    "mean_abs_diff": 0.0,
+    "min_cosine": 0.9999999999999999,
+    "mean_abs": 0.06838076427845467,
+    "pass": true
+   },
+   "v_m448-N": {
+    "max_abs_diff": 0.0,
+    "mean_abs_diff": 0.0,
+    "min_cosine": 0.9999999999999999,
+    "mean_abs": 0.06838076161367888,
+    "pass": true
+   },
+   "v_m80": {
+    "max_abs_diff": 0.0,
+    "mean_abs_diff": 0.0,
+    "min_cosine": 0.9999999999999999,
+    "mean_abs": 0.06838075823226307,
+    "pass": true
+   },
+   "i_m1000": {
+    "max_abs_diff": 0.0,
+    "mean_abs_diff": 0.0,
+    "min_cosine": 0.9999999999999999,
+    "mean_abs": 0.06931254700071648,
+    "pass": true
+   },
+   "i_m448-N": {
+    "max_abs_diff": 0.0,
+    "mean_abs_diff": 0.0,
+    "min_cosine": 0.9999999999999999,
+    "mean_abs": 0.0693125573839508,
+    "pass": true
+   },
+   "i_m80": {
+    "max_abs_diff": 0.0,
+    "mean_abs_diff": 0.0,
+    "min_cosine": 0.9999999999999999,
+    "mean_abs": 0.0693124978996118,
+    "pass": true
+   }
+  },
+  "cnc": {
+   "max_abs_diff": 2.3835063434063386e-07,
+   "mean_abs_diff": 1.9750768321690867e-09,
+   "min_cosine": 0.9999999999999993,
+   "mean_abs": 0.09357786147927935,
+   "pass": true
+  }
+ },
+ "level2": {
+  "paderborn_moment_C_BA": {
+   "new": 0.6252259297879736,
+   "pilot": 0.6252259297879736,
+   "abs_diff": 0.0,
+   "tol": 1e-09,
+   "pass": true
+  },
+  "paderborn_pred_agreement": 1.0,
+  "mcmaster_A_voltage_MAE": {
+   "new": 8.740234958692996,
+   "pilot": 8.740234958692996,
+   "abs_diff": 0.0,
+   "tol": 1e-09,
+   "pass": true
+  },
+  "mcmaster_AVIcat_MAE": {
+   "new": 3.3596317625234096,
+   "pilot": 3.359631762523406,
+   "abs_diff": 3.552713678800501e-15,
+   "tol": 1e-09,
+   "pass": true
+  },
+  "cnc_moment_mean_rMAE": {
+   "new": 0.17070665203755672,
+   "pilot": 0.1707066520375524,
+   "abs_diff": 4.3298697960381105e-15,
+   "tol": 1e-09,
+   "pass": true
+  },
+  "cnc_cycle_index_rMAE": {
+   "new": 0.2022262570747325,
+   "pilot": 0.2022262570747325,
+   "abs_diff": 0.0,
+   "tol": 1e-09,
+   "pass": true
+  },
+  "cnc_cycle+moment_w_rMAE(two-block pilot setting)": {
+   "new": 0.17850054047094716,
+   "pilot": 0.1785005404710234,
+   "abs_diff": 7.624456621613263e-14,
+   "tol": 1e-09,
+   "pass": true
+  }
+ },
+ "level3": {
+  "paderborn_moment_C_BA": {
+   "new": 0.6252259297879736,
+   "pilot": 0.6252259297879736,
+   "abs_diff": 0.0,
+   "tol": 0.005,
+   "pass": true
+  },
+  "paderborn_pred_agreement": 1.0,
+  "mcmaster_A_voltage_MAE": {
+   "new": 8.740234958692996,
+   "pilot": 8.740234958692996,
+   "abs_diff": 0.0,
+   "tol": 0.02,
+   "pass": true
+  },
+  "mcmaster_AVIcat_MAE": {
+   "new": 3.3596317625234096,
+   "pilot": 3.359631762523406,
+   "abs_diff": 3.552713678800501e-15,
+   "tol": 0.02,
+   "pass": true
+  },
+  "cnc_moment_mean_rMAE": {
+   "new": 0.17070665050918565,
+   "pilot": 0.1707066520375524,
+   "abs_diff": 1.5283667387233635e-09,
+   "tol": 0.001,
+   "pass": true
+  }
+ },
+ "all_pass": true,
+ "tasks_with_new_embeddings": [
+  "paderborn",
+  "mcmaster",
+  "cnc"
+ ]
+}

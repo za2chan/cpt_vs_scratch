@@ -1,0 +1,315 @@
+{
+ "runs": [
+  {
+   "run": "CPT_s0_lr1e-3",
+   "init": "CPT",
+   "arm": "A1",
+   "peak_lr": 0.001,
+   "loss_R": 0.4129708643458588,
+   "loss_M": 0.2671602785022503,
+   "loss_B": 0.4759381161041336,
+   "mean3": 0.3853564196507476,
+   "pooled_all_val": 0.38902248991813954,
+   "by_dataset": {
+    "B:HIRF": 0.8040115544133281,
+    "B:KAMP9": 0.1624830526368907,
+    "B:NASABATT": 0.18654760109627005,
+    "M:BOSCH": 0.26361875925969014,
+    "M:CNCMILL": 0.692411671741046,
+    "M:NASAMILL": 0.2657345432405789,
+    "R:IMS": 0.694597580006248,
+    "R:PHM09": 0.22910084961830574,
+    "R:XJTU": 0.3916730160885736
+   },
+   "by_val_kind": {
+    "B:new_flight(packs_likely_same)": 0.8040115544133281,
+    "B:unseen_cell": 0.18654760109627005,
+    "B:unseen_pack": 0.1624830526368907,
+    "M:new_run_same_machine": 0.26361875925969014,
+    "M:new_workpiece_run(tool_unknown)": 0.692411671741046,
+    "M:unseen_insert": 0.2657345432405789,
+    "R:new_run(entity_unknown)": 0.22910084961830574,
+    "R:unseen_bearing": 0.3916730160885736,
+    "R:unseen_test_run(same rig)": 0.694597580006248
+   },
+   "val_pooled_at_stable": {
+    "900": 0.42404155528306964,
+    "1800": 0.40906329373093464,
+    "3600": 0.3954611944569721
+   },
+   "warmup_0_500": {
+    "steps": 500,
+    "gn_p50": 0.2635114789009094,
+    "gn_p90": 0.5069498777389528,
+    "gn_p99": 3.549622659683226,
+    "gn_max": 3.947530508041382,
+    "clip_rate": 0.04
+   },
+   "post_warmup_500_4000": {
+    "steps": 3500,
+    "gn_p50": 0.07401158660650253,
+    "gn_p90": 0.11774146109819411,
+    "gn_p99": 0.18232205256819678,
+    "gn_max": 0.3373110592365265,
+    "clip_rate": 0.0
+   },
+   "decay_3600_4000": {
+    "steps": 400,
+    "gn_p50": 0.049671873450279236,
+    "gn_p90": 0.07646410986781121,
+    "gn_p99": 0.10386006250977516,
+    "gn_max": 0.11496436595916748,
+    "clip_rate": 0.0
+   },
+   "loss_last100_train": 0.485306795835495,
+   "sec_per_step_median": 0.2126781940460205,
+   "resume_states": {
+    "900": "/mnt/workspace/jaechan_lee/project/manufacturing_adaptation_strategy/runs/pilot4k/CPT_s0_lr1e-3/states/step_000900.pt",
+    "1800": "/mnt/workspace/jaechan_lee/project/manufacturing_adaptation_strategy/runs/pilot4k/CPT_s0_lr1e-3/states/step_001800.pt",
+    "3600": "/mnt/workspace/jaechan_lee/project/manufacturing_adaptation_strategy/runs/pilot4k/CPT_s0_lr1e-3/states/step_003600.pt"
+   },
+   "branch_state_3600": "/mnt/workspace/jaechan_lee/project/manufacturing_adaptation_strategy/runs/pilot4k/CPT_s0_lr1e-3/states/step_003600.pt",
+   "model_4k": "/mnt/workspace/jaechan_lee/project/manufacturing_adaptation_strategy/runs/pilot4k/CPT_s0_lr1e-3/models/model_N004000.pth",
+   "status": "done",
+   "failure": null
+  },
+  {
+   "run": "CPT_s0_lr3e-4",
+   "init": "CPT",
+   "arm": "A1",
+   "peak_lr": 0.0003,
+   "loss_R": 0.42753818511095215,
+   "loss_M": 0.281137786278313,
+   "loss_B": 0.4794045375897578,
+   "mean3": 0.396026836326341,
+   "pooled_all_val": 0.3999346744123487,
+   "by_dataset": {
+    "B:HIRF": 0.8099682260600359,
+    "B:KAMP9": 0.16330221229892442,
+    "B:NASABATT": 0.1880843370170502,
+    "M:BOSCH": 0.2771646765601832,
+    "M:CNCMILL": 0.6901518841181357,
+    "M:NASAMILL": 0.28620844500311804,
+    "R:IMS": 0.7017709355772588,
+    "R:PHM09": 0.24272457704396086,
+    "R:XJTU": 0.4105506551213432
+   },
+   "by_val_kind": {
+    "B:new_flight(packs_likely_same)": 0.8099682260600359,
+    "B:unseen_cell": 0.1880843370170502,
+    "B:unseen_pack": 0.16330221229892442,
+    "M:new_run_same_machine": 0.2771646765601832,
+    "M:new_workpiece_run(tool_unknown)": 0.6901518841181357,
+    "M:unseen_insert": 0.28620844500311804,
+    "R:new_run(entity_unknown)": 0.24272457704396086,
+    "R:unseen_bearing": 0.4105506551213432,
+    "R:unseen_test_run(same rig)": 0.7017709355772588
+   },
+   "val_pooled_at_stable": {
+    "900": 0.43768765126293163,
+    "1800": 0.4191141445789103,
+    "3600": 0.40468478624035037
+   },
+   "warmup_0_500": {
+    "steps": 500,
+    "gn_p50": 0.3829140365123749,
+    "gn_p90": 0.6027691006660462,
+    "gn_p99": 3.8299553108215325,
+    "gn_max": 3.953512191772461,
+    "clip_rate": 0.07
+   },
+   "post_warmup_500_4000": {
+    "steps": 3500,
+    "gn_p50": 0.08434237539768219,
+    "gn_p90": 0.13206096440553663,
+    "gn_p99": 0.19603086292743654,
+    "gn_max": 0.2795739769935608,
+    "clip_rate": 0.0
+   },
+   "decay_3600_4000": {
+    "steps": 400,
+    "gn_p50": 0.061385419219732285,
+    "gn_p90": 0.07864931896328926,
+    "gn_p99": 0.09752207510173319,
+    "gn_max": 0.11920426040887833,
+    "clip_rate": 0.0
+   },
+   "loss_last100_train": 0.49844705045223237,
+   "sec_per_step_median": 0.2129155397415161,
+   "resume_states": {
+    "900": "/mnt/workspace/jaechan_lee/project/manufacturing_adaptation_strategy/runs/pilot4k/CPT_s0_lr3e-4/states/step_000900.pt",
+    "1800": "/mnt/workspace/jaechan_lee/project/manufacturing_adaptation_strategy/runs/pilot4k/CPT_s0_lr3e-4/states/step_001800.pt",
+    "3600": "/mnt/workspace/jaechan_lee/project/manufacturing_adaptation_strategy/runs/pilot4k/CPT_s0_lr3e-4/states/step_003600.pt"
+   },
+   "branch_state_3600": "/mnt/workspace/jaechan_lee/project/manufacturing_adaptation_strategy/runs/pilot4k/CPT_s0_lr3e-4/states/step_003600.pt",
+   "model_4k": "/mnt/workspace/jaechan_lee/project/manufacturing_adaptation_strategy/runs/pilot4k/CPT_s0_lr3e-4/models/model_N004000.pth",
+   "status": "done",
+   "failure": null
+  },
+  {
+   "run": "SCR_s0_lr1e-3",
+   "init": "Scratch",
+   "arm": "A2",
+   "peak_lr": 0.001,
+   "loss_R": 0.44022890841725737,
+   "loss_M": 0.28802495496721936,
+   "loss_B": 0.4829886804980976,
+   "mean3": 0.40374751462752484,
+   "pooled_all_val": 0.40803334804044217,
+   "by_dataset": {
+    "B:HIRF": 0.8139352727735611,
+    "B:KAMP9": 0.1662036802890824,
+    "B:NASABATT": 0.1916463365371103,
+    "M:BOSCH": 0.2832746861926696,
+    "M:CNCMILL": 0.696736083963859,
+    "M:NASAMILL": 0.3019578490532091,
+    "R:IMS": 0.7038922559357526,
+    "R:PHM09": 0.25667050876431596,
+    "R:XJTU": 0.42771019443242175
+   },
+   "by_val_kind": {
+    "B:new_flight(packs_likely_same)": 0.8139352727735611,
+    "B:unseen_cell": 0.1916463365371103,
+    "B:unseen_pack": 0.1662036802890824,
+    "M:new_run_same_machine": 0.2832746861926696,
+    "M:new_workpiece_run(tool_unknown)": 0.696736083963859,
+    "M:unseen_insert": 0.3019578490532091,
+    "R:new_run(entity_unknown)": 0.25667050876431596,
+    "R:unseen_bearing": 0.42771019443242175,
+    "R:unseen_test_run(same rig)": 0.7038922559357526
+   },
+   "val_pooled_at_stable": {
+    "900": 0.46550376228062035,
+    "1800": 0.4376493925034143,
+    "3600": 0.41534346322567955
+   },
+   "warmup_0_500": {
+    "steps": 500,
+    "gn_p50": 1.1149173378944397,
+    "gn_p90": 3.2950084924697887,
+    "gn_p99": 25.746634235382068,
+    "gn_max": 56.634403228759766,
+    "clip_rate": 0.538
+   },
+   "post_warmup_500_4000": {
+    "steps": 3500,
+    "gn_p50": 0.2693694978952408,
+    "gn_p90": 0.4869983047246933,
+    "gn_p99": 0.7681935942172996,
+    "gn_max": 1.173674464225769,
+    "clip_rate": 0.0008571428571428571
+   },
+   "decay_3600_4000": {
+    "steps": 400,
+    "gn_p50": 0.14608009904623032,
+    "gn_p90": 0.27421809136867525,
+    "gn_p99": 0.39095931917428955,
+    "gn_max": 0.5346552729606628,
+    "clip_rate": 0.0
+   },
+   "loss_last100_train": 0.5069055265188217,
+   "sec_per_step_median": 0.476711630821228,
+   "resume_states": {
+    "900": "/mnt/workspace/jaechan_lee/project/manufacturing_adaptation_strategy/runs/pilot4k/SCR_s0_lr1e-3/states/step_000900.pt",
+    "1800": "/mnt/workspace/jaechan_lee/project/manufacturing_adaptation_strategy/runs/pilot4k/SCR_s0_lr1e-3/states/step_001800.pt",
+    "3600": "/mnt/workspace/jaechan_lee/project/manufacturing_adaptation_strategy/runs/pilot4k/SCR_s0_lr1e-3/states/step_003600.pt"
+   },
+   "branch_state_3600": "/mnt/workspace/jaechan_lee/project/manufacturing_adaptation_strategy/runs/pilot4k/SCR_s0_lr1e-3/states/step_003600.pt",
+   "model_4k": "/mnt/workspace/jaechan_lee/project/manufacturing_adaptation_strategy/runs/pilot4k/SCR_s0_lr1e-3/models/model_N004000.pth",
+   "status": "done",
+   "failure": null
+  },
+  {
+   "run": "SCR_s0_lr3e-4",
+   "init": "Scratch",
+   "arm": "A2",
+   "peak_lr": 0.0003,
+   "loss_R": 0.4619678132869881,
+   "loss_M": 0.3065764631050876,
+   "loss_B": 0.48776443100772404,
+   "mean3": 0.41876956913326663,
+   "pooled_all_val": 0.4235020537839911,
+   "by_dataset": {
+    "B:HIRF": 0.8232669865797518,
+    "B:KAMP9": 0.16639937087991738,
+    "B:NASABATT": 0.19262954211976657,
+    "M:BOSCH": 0.30050128945040055,
+    "M:CNCMILL": 0.7098315131653536,
+    "M:NASAMILL": 0.33610183381134595,
+    "R:IMS": 0.7150506401438462,
+    "R:PHM09": 0.27681657814457206,
+    "R:XJTU": 0.4557747027011294
+   },
+   "by_val_kind": {
+    "B:new_flight(packs_likely_same)": 0.8232669865797518,
+    "B:unseen_cell": 0.19262954211976657,
+    "B:unseen_pack": 0.16639937087991738,
+    "M:new_run_same_machine": 0.30050128945040055,
+    "M:new_workpiece_run(tool_unknown)": 0.7098315131653536,
+    "M:unseen_insert": 0.33610183381134595,
+    "R:new_run(entity_unknown)": 0.27681657814457206,
+    "R:unseen_bearing": 0.4557747027011294,
+    "R:unseen_test_run(same rig)": 0.7150506401438462
+   },
+   "val_pooled_at_stable": {
+    "900": 0.49898594256615764,
+    "1800": 0.45432955617411375,
+    "3600": 0.42933759843719527
+   },
+   "warmup_0_500": {
+    "steps": 500,
+    "gn_p50": 1.0363202095031738,
+    "gn_p90": 2.197608017921448,
+    "gn_p99": 31.814163627624435,
+    "gn_max": 56.634403228759766,
+    "clip_rate": 0.514
+   },
+   "post_warmup_500_4000": {
+    "steps": 3500,
+    "gn_p50": 0.24972636252641678,
+    "gn_p90": 0.3924989938735962,
+    "gn_p99": 0.5815190565586087,
+    "gn_max": 1.0541527271270752,
+    "clip_rate": 0.0005714285714285715
+   },
+   "decay_3600_4000": {
+    "steps": 400,
+    "gn_p50": 0.149401493370533,
+    "gn_p90": 0.25297525227069856,
+    "gn_p99": 0.33776704668998714,
+    "gn_max": 0.43241795897483826,
+    "clip_rate": 0.0
+   },
+   "loss_last100_train": 0.5260482603311538,
+   "sec_per_step_median": 0.47330522537231445,
+   "resume_states": {
+    "900": "/mnt/workspace/jaechan_lee/project/manufacturing_adaptation_strategy/runs/pilot4k/SCR_s0_lr3e-4/states/step_000900.pt",
+    "1800": "/mnt/workspace/jaechan_lee/project/manufacturing_adaptation_strategy/runs/pilot4k/SCR_s0_lr3e-4/states/step_001800.pt",
+    "3600": "/mnt/workspace/jaechan_lee/project/manufacturing_adaptation_strategy/runs/pilot4k/SCR_s0_lr3e-4/states/step_003600.pt"
+   },
+   "branch_state_3600": "/mnt/workspace/jaechan_lee/project/manufacturing_adaptation_strategy/runs/pilot4k/SCR_s0_lr3e-4/states/step_003600.pt",
+   "model_4k": "/mnt/workspace/jaechan_lee/project/manufacturing_adaptation_strategy/runs/pilot4k/SCR_s0_lr3e-4/models/model_N004000.pth",
+   "status": "done",
+   "failure": null
+  }
+ ],
+ "checks": {
+  "identical_window_and_mask_hashes_all_steps": {
+   "CPT_s0_lr1e-3": true,
+   "CPT_s0_lr3e-4": true,
+   "SCR_s0_lr1e-3": true,
+   "SCR_s0_lr3e-4": true
+  },
+  "identical_hashes_over_common_steps": {
+   "CPT_s0_lr1e-3": true,
+   "CPT_s0_lr3e-4": true,
+   "SCR_s0_lr1e-3": true,
+   "SCR_s0_lr3e-4": true
+  },
+  "common_steps": 4000,
+  "identical_step0_weights_within_arm": {
+   "A1": true,
+   "A2": true
+  }
+ }
+}

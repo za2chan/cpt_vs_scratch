@@ -1,0 +1,124 @@
+{
+ "dataset": "ETTh1",
+ "label": "v3_large",
+ "provenance": {
+  "hf_model": "AutonLab/MOMENT-1-large",
+  "hf_revision": "ca58581bc7bea2ebed4e80dc0a3e4b8b609c6ecc",
+  "checkpoint": "/mnt/workspace/jaechan_lee/project/final_retrain_v3/checkpoints/kamp_awesome_final_v3_nomax_large/checkpoint_moment_joint_final.pth",
+  "checkpoint_sha256": "b53dda1563998e4e3c487810c9a854429ea2a140da40c293b2a3b20d60ad408d"
+ },
+ "meta": {
+  "dataset": "ETTh1",
+  "rows": 17420,
+  "channels": [
+   "HUFL",
+   "HULL",
+   "MUFL",
+   "MULL",
+   "LUFL",
+   "LULL",
+   "OT"
+  ],
+  "borders": [
+   [
+    0,
+    8128,
+    11008
+   ],
+   [
+    8640,
+    11520,
+    14400
+   ]
+  ],
+  "n_origins": {
+   "train": 8033,
+   "val": 2785,
+   "test": 2785
+  },
+  "stride": {
+   "train": 1,
+   "val": 1,
+   "test": 1
+  },
+  "n_used_origins": {
+   "train": 8033,
+   "val": 2785,
+   "test": 2785
+  },
+  "n_used_samples": {
+   "train": 56231,
+   "val": 19495,
+   "test": 19495
+  },
+  "scaler_mean": [
+   7.937742245659508,
+   2.0210386567335163,
+   5.079770601157927,
+   0.7461858799957015,
+   2.781762386375555,
+   0.7884531235540096,
+   17.1282616982271
+  ],
+  "scaler_std": [
+   5.812749409143771,
+   2.0901046504076,
+   5.518793579036245,
+   1.9263792741329822,
+   1.0235226594952194,
+   0.6302366362251923,
+   9.176491024944335
+  ],
+  "z_sha256": "5fd0189d3029fbb86ed1ac9fb76ec6d7a3b37e2f4d4524a47f58bd53ef02bd21"
+ },
+ "seeds": {
+  "42": {
+   "mse": 0.3883543458535778,
+   "mae": 0.41295385048783234,
+   "best_epoch": 1,
+   "val_mse": 0.701816123742374
+  },
+  "43": {
+   "mse": 0.388345441808346,
+   "mae": 0.41036971589905324,
+   "best_epoch": 1,
+   "val_mse": 0.7239774967661692
+  },
+  "44": {
+   "mse": 0.3947892925677194,
+   "mae": 0.4143367011890209,
+   "best_epoch": 1,
+   "val_mse": 0.7250629086654675
+  },
+  "45": {
+   "mse": 0.3799891199358739,
+   "mae": 0.40618776975189547,
+   "best_epoch": 1,
+   "val_mse": 0.7219289874323984
+  },
+  "46": {
+   "mse": 0.39456902084314144,
+   "mae": 0.4166389647856924,
+   "best_epoch": 1,
+   "val_mse": 0.7176389343464459
+  }
+ },
+ "mse_mean": 0.38920944420173165,
+ "mse_sd": 0.006048798278396252,
+ "mae_mean": 0.4120974004226989,
+ "selected_lr": 0.001,
+ "selected_batch_size": 128,
+ "selected_lr_at_grid_edge": false,
+ "per_channel_mse_seedmean": [
+  0.8029760330251989,
+  0.21774727623622123,
+  0.8171340413271203,
+  0.1779391078465021,
+  0.5357284395163963,
+  0.12054305941769368,
+  0.05239815204298957
+ ],
+ "extract_seconds_trainval": 52.81970739364624,
+ "fit_seconds": 233.54202032089233,
+ "total_seconds": 299.1522500514984
+}

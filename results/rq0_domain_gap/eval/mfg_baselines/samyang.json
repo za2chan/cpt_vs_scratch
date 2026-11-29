@@ -1,0 +1,219 @@
+{
+ "kind": "forecasting",
+ "horizon": 6,
+ "n_train": 2200,
+ "n_val": 271,
+ "n_test": 276,
+ "gt_verified": true,
+ "space": "train-split standardized target (same as Table-7 MSE)",
+ "naive": {
+  "mse": 0.7780414899385153,
+  "mae": 0.5267408600927371
+ },
+ "acf_best_lag": 94,
+ "acf_best_value": 0.08922791164885162,
+ "period_rule": "seasonal naive applied only if the train-window ACF (512+H windows, mean-removed) has a local maximum >= 0.3 at a lag <= 512; otherwise N/A",
+ "seasonal_naive": {
+  "status": "N/A (no clear period)",
+  "lag": null
+ },
+ "seasonal_naive_ref_lag96": {
+  "lag": 96,
+  "mse": 1.7991271517539238,
+  "mae": 1.078914913871879,
+  "note": "reference only; daily ACF is weak"
+ },
+ "raw_linear_plain": {
+  "alpha": 1000.0,
+  "val_mse": 0.32819653069640425,
+  "mse": 0.7103841249036262,
+  "mae": 0.6355983630314936
+ },
+ "raw_linear_nlinear": {
+  "alpha": 3162.2776601683795,
+  "val_mse": 0.30987785179771954,
+  "mse": 0.6360850807403228,
+  "mae": 0.5363754643819608
+ },
+ "raw_linear": {
+  "variant": "nlinear",
+  "alpha": 3162.2776601683795,
+  "val_mse": 0.30987785179771954,
+  "mse": 0.6360850807403228,
+  "mae": 0.5363754643819608,
+  "at_grid_edge": false
+ },
+ "raw_linear_trials": [
+  {
+   "variant": "plain",
+   "alpha": 0.001,
+   "val_mse": 0.3710375886860991
+  },
+  {
+   "variant": "plain",
+   "alpha": 0.0031622776601683794,
+   "val_mse": 0.37103548494712013
+  },
+  {
+   "variant": "plain",
+   "alpha": 0.01,
+   "val_mse": 0.37102883424528377
+  },
+  {
+   "variant": "plain",
+   "alpha": 0.03162277660168379,
+   "val_mse": 0.37100782190558673
+  },
+  {
+   "variant": "plain",
+   "alpha": 0.1,
+   "val_mse": 0.3709415645824571
+  },
+  {
+   "variant": "plain",
+   "alpha": 0.31622776601683794,
+   "val_mse": 0.37073391298969366
+  },
+  {
+   "variant": "plain",
+   "alpha": 1.0,
+   "val_mse": 0.3700952941145585
+  },
+  {
+   "variant": "plain",
+   "alpha": 3.1622776601683795,
+   "val_mse": 0.36823692582089995
+  },
+  {
+   "variant": "plain",
+   "alpha": 10.0,
+   "val_mse": 0.363545306262402
+  },
+  {
+   "variant": "plain",
+   "alpha": 31.622776601683793,
+   "val_mse": 0.35459144201107584
+  },
+  {
+   "variant": "plain",
+   "alpha": 100.0,
+   "val_mse": 0.3428776459927582
+  },
+  {
+   "variant": "plain",
+   "alpha": 316.22776601683796,
+   "val_mse": 0.33231361079723165
+  },
+  {
+   "variant": "plain",
+   "alpha": 1000.0,
+   "val_mse": 0.32819653069640425
+  },
+  {
+   "variant": "plain",
+   "alpha": 3162.2776601683795,
+   "val_mse": 0.3405386266693763
+  },
+  {
+   "variant": "plain",
+   "alpha": 10000.0,
+   "val_mse": 0.3757181597122248
+  },
+  {
+   "variant": "plain",
+   "alpha": 31622.776601683792,
+   "val_mse": 0.4227309784214291
+  },
+  {
+   "variant": "plain",
+   "alpha": 100000.0,
+   "val_mse": 0.4625326166841914
+  },
+  {
+   "variant": "nlinear",
+   "alpha": 0.001,
+   "val_mse": 0.3707602283313707
+  },
+  {
+   "variant": "nlinear",
+   "alpha": 0.0031622776601683794,
+   "val_mse": 0.37075857521481237
+  },
+  {
+   "variant": "nlinear",
+   "alpha": 0.01,
+   "val_mse": 0.3707533491675757
+  },
+  {
+   "variant": "nlinear",
+   "alpha": 0.03162277660168379,
+   "val_mse": 0.37073683859589734
+  },
+  {
+   "variant": "nlinear",
+   "alpha": 0.1,
+   "val_mse": 0.37068478328356685
+  },
+  {
+   "variant": "nlinear",
+   "alpha": 0.31622776601683794,
+   "val_mse": 0.3705217049077896
+  },
+  {
+   "variant": "nlinear",
+   "alpha": 1.0,
+   "val_mse": 0.3700206935881613
+  },
+  {
+   "variant": "nlinear",
+   "alpha": 3.1622776601683795,
+   "val_mse": 0.36856522811119924
+  },
+  {
+   "variant": "nlinear",
+   "alpha": 10.0,
+   "val_mse": 0.36487156064741355
+  },
+  {
+   "variant": "nlinear",
+   "alpha": 31.622776601683793,
+   "val_mse": 0.3574247332899529
+  },
+  {
+   "variant": "nlinear",
+   "alpha": 100.0,
+   "val_mse": 0.3455709549077264
+  },
+  {
+   "variant": "nlinear",
+   "alpha": 316.22776601683796,
+   "val_mse": 0.3299813559685133
+  },
+  {
+   "variant": "nlinear",
+   "alpha": 1000.0,
+   "val_mse": 0.3151588857237231
+  },
+  {
+   "variant": "nlinear",
+   "alpha": 3162.2776601683795,
+   "val_mse": 0.30987785179771954
+  },
+  {
+   "variant": "nlinear",
+   "alpha": 10000.0,
+   "val_mse": 0.31579389752784415
+  },
+  {
+   "variant": "nlinear",
+   "alpha": 31622.776601683792,
+   "val_mse": 0.3255212584198379
+  },
+  {
+   "variant": "nlinear",
+   "alpha": 100000.0,
+   "val_mse": 0.33525854199202937
+  }
+ ],
+ "seconds": 2.5976381301879883
+}

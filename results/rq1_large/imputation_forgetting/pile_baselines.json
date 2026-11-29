@@ -1,0 +1,16 @@
+{
+  "mean": {
+    "pile_loss": 0.9994048937039869,
+    "pile_anomaly": 0.9872252442038889,
+    "pile_autoformer": 1.023618385118231,
+    "pile_classification": 0.9985574444436165,
+    "pile_monash": 1.007375903401682
+  },
+  "linear": {
+    "pile_loss": 0.3828866030890146,
+    "pile_anomaly": 0.630409231862214,
+    "pile_autoformer": 0.5140664928154661,
+    "pile_classification": 0.21315962394030613,
+    "pile_monash": 0.8251896413911446
+  }
+}

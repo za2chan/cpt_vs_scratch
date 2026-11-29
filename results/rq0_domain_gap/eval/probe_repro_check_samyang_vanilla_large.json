@@ -1,0 +1,47 @@
+{
+ "task": "samyang",
+ "label": "vanilla_large",
+ "selected": [
+  5e-05,
+  128
+ ],
+ "ref_selected": [
+  5e-05,
+  128
+ ],
+ "seeds": {
+  "42": {
+   "this": 0.8901616436228063,
+   "stored": 0.8901616436228063,
+   "this_best_epoch": 9,
+   "stored_best_epoch": 9
+  },
+  "43": {
+   "this": 0.8918913891474515,
+   "stored": 0.8918913891474515,
+   "this_best_epoch": 11,
+   "stored_best_epoch": 11
+  },
+  "44": {
+   "this": 0.9206204741572523,
+   "stored": 0.9206204741572523,
+   "this_best_epoch": 9,
+   "stored_best_epoch": 9
+  },
+  "45": {
+   "this": 0.8626213214379066,
+   "stored": 0.8626213214379066,
+   "this_best_epoch": 10,
+   "stored_best_epoch": 10
+  },
+  "46": {
+   "this": 0.8651506596729749,
+   "stored": 0.8651506596729749,
+   "this_best_epoch": 10,
+   "stored_best_epoch": 10
+  }
+ },
+ "mean_this": 0.8860890976076783,
+ "mean_stored": 0.8860890976076783,
+ "max_abs_diff": 0.0
+}

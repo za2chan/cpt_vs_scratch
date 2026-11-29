@@ -1,0 +1,72 @@
+{
+  "version": "cpt-vs-scratch-eval-tuned-v3-table7",
+  "size": "small",
+  "hf_revision": "411e288267f82cce86296dbe4d6c8bc533cc162f",
+  "label_fraction": 1.0,
+  "head_seeds": [
+    42,
+    43,
+    44
+  ],
+  "split_seed": 42,
+  "dropout": 0.1,
+  "weight_decay": 0.01,
+  "extraction_batch_size": 64,
+  "tuning": {
+    "source": "Table 7: decoder training settings and hyperparameter search space, shared by both encoders",
+    "lrs": [
+      1e-05,
+      5e-05,
+      0.0001,
+      0.0005,
+      0.001,
+      0.005,
+      0.01,
+      0.05,
+      0.1
+    ],
+    "grad_clip": 0.5,
+    "forecasting": {
+      "schedule": "onecycle",
+      "pct_start": 0.3,
+      "epochs": 20,
+      "patience": 3,
+      "batch_sizes": [
+        128,
+        256
+      ]
+    },
+    "classification": {
+      "schedule": "constant",
+      "epochs": 10,
+      "patience": 3,
+      "batch_sizes": [
+        64,
+        128
+      ]
+    },
+    "tune_seed": 42,
+    "onecycle_defaults": "torch OneCycleLR defaults: div_factor 25, final_div_factor 1e4, cosine annealing; stepped per batch over epochs x steps_per_epoch",
+    "selection": "per encoder and subtask: (LR, batch size) and epoch chosen by the validation primary metric (classification macro-F1 maximized, forecasting MSE minimized); best-validation epoch is restored; ties go to the smaller LR, then the smaller batch; test is computed only for the selected configuration"
+  },
+  "horizons": {
+    "samyang": 6,
+    "appliances_energy": 144,
+    "tetouan_power": 144,
+    "coal_fired_boiler": 180
+  },
+  "data_root": "/mnt/data/MFM_data",
+  "normalization": "full training split statistics (unlabeled covariates available)",
+  "forecast_split": "valid forecast origins chronological 80/10/10; purge overlapping target timestamps; historical context allowed",
+  "classification_padding": "TEP 500 left padded to 512; SK Chemical 16 unchanged (7-class evaluation support)",
+  "classification_seq_lens": {
+    "tep": 500,
+    "sk_chemical": 16,
+    "turning_chatter": 512,
+    "hydraulic_system": 512
+  },
+  "head": {
+    "type": "linear",
+    "dropout": 0.1
+  }
+}

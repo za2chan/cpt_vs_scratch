@@ -1,0 +1,366 @@
+#!/usr/bin/env python3
+"""Refresh tidy, analysis-ready unified CSV tables in results/unified/.
+
+Safe read-only aggregator over /mnt/workspace/jaechan_lee/project (never modifies source runs).
+Re-run this script anytime after ongoing Large jobs finish to refresh rq1_large_per_checkpoint_7tasks.csv.
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+PRJ = Path("/mnt/workspace/jaechan_lee/project")
+BRAIN_2023 = Path("/mnt/workspace/jaechan_lee/.gemini/antigravity/brain/2023bf28-43ce-4685-a707-f061412bb730/scratch")
+REPO = Path(__file__).resolve().parents[2]
+OUT = REPO / "results/unified"
+OUT.mkdir(parents=True, exist_ok=True)
+
+TABLE7_TASKS = [
+    ("tep", "classification", "macro_f1", "up"),
+    ("sk_chemical", "classification", "macro_f1", "up"),
+    ("hydraulic_system", "classification", "macro_f1", "up"),
+    ("samyang", "forecasting", "mse", "down"),
+    ("coal_fired_boiler", "forecasting", "mse", "down"),
+]
+
+
+def _extract_metric(d: dict, mkey: str) -> float:
+    if mkey in d and d[mkey] is not None:
+        return float(d[mkey])
+    if isinstance(d.get("test"), dict) and mkey in d["test"]:
+        return float(d["test"][mkey])
+    raise KeyError(f"Metric {mkey} not found in keys={list(d.keys())}")
+
+
+def _parse_large_label(label: str) -> dict:
+    # e.g. large_cpt_lr1e-5_s0_N64000, large_scratch_lr3e-4_s2_N32000
+    m = re.match(r"large_(cpt|scratch)_lr([^_]+)_s(\d+)_N(\d+)$", label)
+    if m:
+        return {"arm": m.group(1), "lr": m.group(2), "train_seed": int(m.group(3)), "steps": int(m.group(4))}
+    if label == "vanilla_large":
+        return {"arm": "vanilla", "lr": "none", "train_seed": -1, "steps": 0}
+    if label == "v3_large":
+        return {"arm": "v3_cpt", "lr": "1e-5", "train_seed": 42, "steps": 11780}
+    return {"arm": "other", "lr": "unknown", "train_seed": -1, "steps": -1}
+
+
+def collect_rq1_large() -> pd.DataFrame:
+    large_root = PRJ / "cpt_vs_scratch/large_cpt_64k/results"
+    rows = []
+
+    # Include vanilla_large and v3_large reference rows from final_retrain_v3_eval
+    v3_sum = PRJ / "final_retrain_v3_eval/results/summary.csv"
+    if v3_sum.exists():
+        df_v3 = pd.read_csv(v3_sum)
+        for _, r in df_v3[df_v3["label"].isin(["vanilla_large", "v3_large"])].iterrows():
+            meta = _parse_large_label(r["label"])
+            rows.append({
+                "label": r["label"],
+                "size": "large",
+                **meta,
+                "task": r["task"],
+                "metric_name": r["metric"],
+                "direction": "up" if r["task"] in {"tep", "sk_chemical", "hydraulic_system", "turning_chatter"} else "down",
+                "mean": float(r["mean"]),
+                "sd": float(r["sd"]) if pd.notna(r["sd"]) else np.nan,
+                "n_eval_units": int(r["n"]),
+                "protocol": "turning_chatter_q2" if r["task"] == "turning_chatter" else ("mcmaster_loco_ridge" if r["task"] == "mcmaster" else "table7_linear_5seeds"),
+                "source": "final_retrain_v3_eval",
+            })
+
+    # Collect all evaluated Large checkpoints from large_cpt_64k/results
+    eval_dir = large_root / "eval_tuned"
+    labels = sorted(
+        d.name for d in eval_dir.iterdir()
+        if d.is_dir() and d.name != "data"
+    ) if eval_dir.exists() else []
+
+    for lab in labels:
+        meta = _parse_large_label(lab)
+        # 5 Table 7 tasks
+        for task, kind, mkey, direction in TABLE7_TASKS:
+            vals = []
+            for seed in (42, 43, 44, 45, 46):
+                f = eval_dir / lab / f"seed_{seed}" / task / "results.json"
+                if f.exists():
+                    vals.append(_extract_metric(json.loads(f.read_text()), mkey))
+            if vals:
+                rows.append({
+                    "label": lab,
+                    "size": "large",
+                    **meta,
+                    "task": task,
+                    "metric_name": mkey,
+                    "direction": direction,
+                    "mean": float(np.mean(vals)),
+                    "sd": float(np.std(vals, ddof=1)) if len(vals) > 1 else np.nan,
+                    "n_eval_units": len(vals),
+                    "protocol": "table7_linear_5seeds",
+                    "source": "large_cpt_64k",
+                })
+        # Turning Chatter Q2
+        tc_meta = large_root / "turning_chatter/oof" / f"emb__{lab}.json"
+        if tc_meta.exists():
+            d = json.loads(tc_meta.read_text())
+            reps = d.get("chunk_fw_reps", [])
+            rows.append({
+                "label": lab,
+                "size": "large",
+                **meta,
+                "task": "turning_chatter",
+                "metric_name": "chunk_fw",
+                "direction": "up",
+                "mean": float(d["chunk_fw_mean"]),
+                "sd": float(d["chunk_fw_sd"]),
+                "n_eval_units": len(reps),
+                "protocol": "turning_chatter_q2",
+                "source": "large_cpt_64k",
+            })
+        # McMaster LOCO Ridge
+        mc_sum = large_root / "mcmaster" / lab / "summary.csv"
+        mc_pg = large_root / "mcmaster" / lab / "per_group_metrics.csv"
+        if mc_sum.exists():
+            srow = pd.read_csv(mc_sum).iloc[0]
+            sd_cells = float(pd.read_csv(mc_pg)["mae"].std(ddof=1)) if mc_pg.exists() else np.nan
+            rows.append({
+                "label": lab,
+                "size": "large",
+                **meta,
+                "task": "mcmaster",
+                "metric_name": "cell_macro_mae",
+                "direction": "down",
+                "mean": float(srow["cell_macro_mae"]),
+                "sd": sd_cells,
+                "n_eval_units": 3,
+                "protocol": "mcmaster_loco_ridge",
+                "source": "large_cpt_64k",
+            })
+
+    df = pd.DataFrame(rows).sort_values(["arm", "lr", "train_seed", "steps", "task"]).reset_index(drop=True)
+    df.to_csv(OUT / "rq1_large_per_checkpoint_7tasks.csv", index=False)
+    return df
+
+
+def _parse_small_label(label: str) -> dict:
+    # e.g. A1_lr1e-3_s0_N64000, A2_lr1e-3_s1_N128000, R_s0, A0, v3_small
+    m = re.match(r"(A1|A2)_lr([^_]+)_s(\d+)_N(\d+)$", label)
+    if m:
+        return {"arm": m.group(1), "lr": m.group(2), "train_seed": int(m.group(3)), "steps": int(m.group(4))}
+    m2 = re.match(r"(A1|A2)_s(\d+)_lr([^@]+)@N(\d+)$", label)
+    if m2:
+        return {"arm": m2.group(1), "lr": m2.group(3), "train_seed": int(m2.group(2)), "steps": int(m2.group(4))}
+    m3 = re.match(r"R_s(\d+)$", label)
+    if m3:
+        return {"arm": "R", "lr": "none", "train_seed": int(m3.group(1)), "steps": 0}
+    if label in ("A0", "vanilla_small", "ZERO_BASE"):
+        return {"arm": "A0", "lr": "none", "train_seed": -1, "steps": 0}
+    if label == "v3_small":
+        return {"arm": "v3_cpt", "lr": "1e-5", "train_seed": 42, "steps": 11780}
+    return {"arm": "other", "lr": "unknown", "train_seed": -1, "steps": -1}
+
+
+def collect_rq1_small() -> pd.DataFrame:
+    rows = []
+    # 1) 5 Table 7 tasks from canonical namespace fb14112cabd84c55
+    t7_root = PRJ / "cpt_vs_scratch/eval_tuned/results/fb14112cabd84c55"
+    if t7_root.exists():
+        for d in sorted(t7_root.iterdir()):
+            if not d.is_dir() or d.name == "data":
+                continue
+            lab = d.name
+            meta = _parse_small_label(lab)
+            for task, kind, mkey, direction in TABLE7_TASKS:
+                vals = []
+                for seed in (42, 43, 44):
+                    f = d / f"seed_{seed}" / task / "results.json"
+                    if f.exists():
+                        vals.append(_extract_metric(json.loads(f.read_text()), mkey))
+                if vals:
+                    rows.append({
+                        "label": lab,
+                        "size": "small",
+                        **meta,
+                        "task": task,
+                        "metric_name": mkey,
+                        "direction": direction,
+                        "mean": float(np.mean(vals)),
+                        "sd": float(np.std(vals, ddof=1)) if len(vals) > 1 else np.nan,
+                        "n_eval_units": len(vals),
+                        "protocol": "table7_linear_3seeds",
+                        "source": "eval_tuned/fb14112cabd84c55",
+                    })
+
+    # 2) Turning Chatter Q2 protocol for Q1 Small (3-seed lr1e-3 + seed0 extended + baselines)
+    def _norm_lr(v) -> str:
+        s = str(v).strip()
+        if s in ("0.001", "1e-3", "1e-03"):
+            return "1e-3"
+        if s in ("0.0001", "1e-4", "1e-04"):
+            return "1e-4"
+        return s
+
+    tc_3seed = PRJ / "turning_chatter_eval/results/q1_on_q2_protocol/q1_lr1e3_3seed_per_seed.csv"
+    if tc_3seed.exists():
+        for _, r in pd.read_csv(tc_3seed).iterrows():
+            lab = f"{r['arm']}_lr1e-3_s{int(r['seed'])}_N{int(r['N'])}"
+            rows.append({
+                "label": lab,
+                "size": "small",
+                "arm": r["arm"],
+                "lr": "1e-3",
+                "train_seed": int(r["seed"]),
+                "steps": int(r["N"]),
+                "task": "turning_chatter",
+                "metric_name": "chunk_fw",
+                "direction": "up",
+                "mean": float(r["chunk_fw_mean"]),
+                "sd": float(r["chunk_fw_rep_sd"]),
+                "n_eval_units": 10,
+                "protocol": "turning_chatter_q2",
+                "source": "turning_chatter_eval/q1_lr1e3_3seed_per_seed.csv",
+            })
+
+    tc_csv = PRJ / "turning_chatter_eval/results/q1_on_q2_protocol/q1_per_seed_summary.csv"
+    if tc_csv.exists():
+        for _, r in pd.read_csv(tc_csv).iterrows():
+            lr_s = _norm_lr(r["lr"])
+            step = int(r["N"])
+            if step == 0:
+                continue
+            lab = f"{r['arm']}_lr{lr_s}_s{int(r['seed'])}_N{step}"
+            rows.append({
+                "label": lab,
+                "size": "small",
+                "arm": r["arm"],
+                "lr": lr_s,
+                "train_seed": int(r["seed"]),
+                "steps": step,
+                "task": "turning_chatter",
+                "metric_name": "chunk_fw",
+                "direction": "up",
+                "mean": float(r["chunk_fw_mean"]),
+                "sd": float(r["chunk_fw_sd"]),
+                "n_eval_units": 10,
+                "protocol": "turning_chatter_q2",
+                "source": "turning_chatter_eval/q1_per_seed_summary.csv",
+            })
+
+    # Add A0 (vanilla_small) and v3_small Turning Chatter Q2 baselines from final_retrain_v3_eval
+    v3_sum = PRJ / "final_retrain_v3_eval/results/summary.csv"
+    if v3_sum.exists():
+        df_v3 = pd.read_csv(v3_sum)
+        for v_lab, s_lab, arm in (("vanilla_small", "A0", "A0"), ("v3_small", "v3_small", "v3_cpt")):
+            sub = df_v3[(df_v3["label"] == v_lab) & (df_v3["task"] == "turning_chatter")]
+            if len(sub):
+                r = sub.iloc[0]
+                rows.append({
+                    "label": s_lab,
+                    "size": "small",
+                    "arm": arm,
+                    "lr": "none" if arm == "A0" else "1e-5",
+                    "train_seed": -1 if arm == "A0" else 42,
+                    "steps": 0 if arm == "A0" else 11780,
+                    "task": "turning_chatter",
+                    "metric_name": "chunk_fw",
+                    "direction": "up",
+                    "mean": float(r["mean"]),
+                    "sd": float(r["sd"]),
+                    "n_eval_units": int(r["n"]),
+                    "protocol": "turning_chatter_q2",
+                    "source": "final_retrain_v3_eval/summary.csv",
+                })
+
+    # 3) McMaster LOCO Ridge for Q1 Small
+    mc_csv = BRAIN_2023 / "results_65dom/mcmaster_all_65dom.csv"
+    if mc_csv.exists():
+        mc_df = pd.read_csv(mc_csv)
+        if "model" in mc_df.columns:
+            mc_df = mc_df[mc_df["model"] == "moment"].copy()
+        for _, r in mc_df.iterrows():
+            key = str(r.get("key", r.get("encoder", r.get("label", "")))).strip()
+            if not key:
+                continue
+            meta = _parse_small_label(key)
+            if meta["arm"] in ("A1", "A2"):
+                lab = f"{meta['arm']}_lr{meta['lr']}_s{meta['train_seed']}_N{meta['steps']}"
+            else:
+                lab = key
+            rows.append({
+                "label": lab,
+                "size": "small",
+                **meta,
+                "task": "mcmaster",
+                "metric_name": "cell_macro_mae",
+                "direction": "down",
+                "mean": float(r["cell_macro_mae"]),
+                "sd": float(np.std([r["mae_m1000"], r["mae_m448-N"], r["mae_m80"]], ddof=1)) if "mae_m1000" in r else np.nan,
+                "n_eval_units": 3,
+                "protocol": "mcmaster_loco_ridge",
+                "source": "results_65dom/mcmaster_all_65dom.csv",
+            })
+
+    df = pd.DataFrame(rows).drop_duplicates(subset=["label", "task"]).sort_values(
+        ["arm", "lr", "train_seed", "steps", "task"]
+    ).reset_index(drop=True)
+    df.to_csv(OUT / "rq1_small_per_checkpoint_7tasks.csv", index=False)
+    return df
+
+
+def copy_other_unified():
+    # Copy canonical aggregated CSVs into results/unified/ for one-stop agent access
+    copies = [
+        (PRJ / "turning_chatter_eval/results/q1_on_q2_protocol/bsf_7task/summary_7mfg_2k_to_128k_q2tc.csv",
+         OUT / "rq1_small_7tasks_3seed_summary.csv"),
+        (PRJ / "final_retrain_v3_eval/results/comparison_vs_vanilla.csv",
+         OUT / "v3_scaling_7tasks_comparison.csv"),
+        (PRJ / "final_encoder_evaluation/results/final_encoder_evaluation/summary_all_encoders.csv",
+         OUT / "rq2_fe_all_encoders_1k_16k.csv"),
+        (PRJ / "final_encoder_evaluation/results/scr_ext/long.csv",
+         OUT / "rq2_scratch_ext_1k_64k.csv"),
+        (PRJ / "final_encoder_evaluation/results/q2_gapfill_seeds/summary.csv",
+         OUT / "rq2_mb_3seed_summary.csv"),
+        (PRJ / "final_encoder_evaluation/results/q2_unseen5/q2_unseen5_per_checkpoint.csv",
+         OUT / "rq2_unseen5_per_checkpoint.csv"),
+        (PRJ / "final_encoder_evaluation/results/q2_unseen5/q2_unseen5_3seed_summary.csv",
+         OUT / "rq2_unseen5_3seed_summary.csv"),
+        (PRJ / "turning_chatter_eval/results/budget_chunk_fw/summary_all.csv",
+         OUT / "rq2_turning_chatter_summary_all.csv"),
+        (PRJ / "turning_chatter_eval/results/budget_chunk_fw/grid_emb.csv",
+         OUT / "rq2_turning_chatter_grid_emb.csv"),
+        (PRJ / "rq0_domain_gap_eval/results/summary_long.csv",
+         OUT / "rq0_linear_probe_summary.csv"),
+        (PRJ / "rq0_domain_gap_eval/results/imputation_summary.csv",
+         OUT / "rq0_imputation_summary.csv"),
+        (PRJ / "cpt_vs_scratch/large_cpt_64k/results/imputation_forgetting/summary.csv",
+         OUT / "rq1_large_imputation_forgetting.csv"),
+        (PRJ / "cpt_vs_scratch/imputation_forgetting/results_small/summary_small.csv",
+         OUT / "forgetting_small_imputation.csv"),
+        (PRJ / "cpt_vs_scratch/imputation_forgetting/results_small_head_refit/summary_small_head_refit.csv",
+         OUT / "forgetting_small_head_refit.csv"),
+        (PRJ / "cpt_vs_scratch/imputation_forgetting/results_large_head_refit/summary_large_head_refit.csv",
+         OUT / "forgetting_large_head_refit.csv"),
+        (PRJ / "final_encoder_evaluation/results/q2_unseen5/q2_unseen5_3seed_summary.csv",
+         OUT / "rq2_unseen5_3seed_summary.csv"),
+    ]
+    for src, dst in copies:
+        if src.exists():
+            dst.write_bytes(src.read_bytes())
+        else:
+            print(f"WARN optional unified source missing: {src}")
+
+
+def main():
+    df_l = collect_rq1_large()
+    df_s = collect_rq1_small()
+    copy_other_unified()
+    print(f"rq1_large_per_checkpoint_7tasks.csv : {len(df_l)} rows ({df_l['label'].nunique()} checkpoints)")
+    print(f"rq1_small_per_checkpoint_7tasks.csv : {len(df_s)} rows ({df_s['label'].nunique()} checkpoints)")
+    for p in sorted(OUT.glob("*.csv")):
+        print(f"  unified/{p.name:42s} ({p.stat().st_size/1024:6.1f} KB)")
+
+
+if __name__ == "__main__":
+    main()

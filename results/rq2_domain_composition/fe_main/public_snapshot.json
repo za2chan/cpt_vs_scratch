@@ -1,0 +1,22 @@
+{
+ "public_snapshot": "/mnt/workspace/jaechan_lee/.cache/huggingface/hub/models--AutonLab--MOMENT-1-small/snapshots/411e288267f82cce86296dbe4d6c8bc533cc162f",
+ "public_files": [
+  "model.safetensors",
+  "config.json",
+  "README.md",
+  "pytorch_model.bin",
+  ".gitattributes"
+ ],
+ "public_keys_sample": [
+  "encoder.block.0.layer.0.SelfAttention.k.weight",
+  "encoder.block.0.layer.0.SelfAttention.o.weight",
+  "encoder.block.0.layer.0.SelfAttention.q.weight",
+  "encoder.block.0.layer.0.SelfAttention.relative_attention_bias.weight",
+  "encoder.block.0.layer.0.SelfAttention.v.weight",
+  "encoder.block.0.layer.0.layer_norm.weight",
+  "encoder.block.0.layer.1.DenseReluDense.wi_0.weight",
+  "encoder.block.0.layer.1.DenseReluDense.wi_1.weight",
+  "encoder.block.0.layer.1.DenseReluDense.wo.weight",
+  "encoder.block.0.layer.1.layer_norm.weight"
+ ]
+}

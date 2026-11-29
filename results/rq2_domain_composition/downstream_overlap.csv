@@ -1,0 +1,4 @@
+target,files,numeric_fields_scanned,offsets_scanned,offsets_constant_prefix_skipped,matched_offsets,matched_by_dataset,read_errors,read_error_examples
+McMaster_Tesla2170_raw,565,5075,207856513,85869578,0,{},0,
+Turning_Chatter_downstream,101,202,19963228,0,0,{},0,
+Turning_Chatter_heldout_folder,101,202,19963228,0,0,{},0,

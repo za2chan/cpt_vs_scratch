@@ -1,0 +1,91 @@
+ZERO_BASE 0.752 ZERO_RANDOM 0.625 fft 0.646
+
+== file macro-F1 (emb), mean over 10 repeats
+N               1000.0   2000.0   4000.0   8000.0   16000.0  32000.0  64000.0
+corpus arm                                                                   
+R      CPT        0.696    0.721    0.729    0.701    0.719      NaN      NaN
+       Scratch    0.720    0.722    0.706    0.682    0.683    0.690    0.737
+M      CPT        0.732    0.705    0.735    0.747    0.767      NaN      NaN
+       Scratch    0.748    0.728    0.753    0.760    0.768    0.760    0.727
+B      CPT        0.764    0.753    0.714    0.687    0.689      NaN      NaN
+       Scratch    0.692    0.689    0.684    0.686    0.740    0.708    0.682
+RM     CPT        0.742    0.729    0.712    0.735    0.752      NaN      NaN
+       Scratch    0.725    0.705    0.732    0.722    0.745    0.770    0.769
+RB     CPT        0.750    0.741    0.735    0.707    0.712      NaN      NaN
+       Scratch    0.707    0.717    0.723    0.713    0.703    0.744    0.710
+MB     CPT        0.705    0.748    0.742    0.763    0.751      NaN      NaN
+       Scratch    0.693    0.741    0.738    0.749    0.761    0.738    0.771
+RMB    CPT        0.736    0.767    0.759    0.779    0.766      NaN      NaN
+       Scratch    0.709    0.750    0.737    0.756    0.771    0.759    0.776
+
+== CPT - SCR (emb)
+comparison  CPT16k-SCR16k  CPT16k-SCR32k  CPT16k-SCR64k  CPT1k-SCR1k  CPT2k-SCR2k  CPT4k-SCR4k  CPT8k-SCR8k
+corpus                                                                                                     
+R                   0.036          0.029         -0.018       -0.024       -0.001        0.023        0.020
+M                  -0.000          0.008          0.041       -0.016       -0.024       -0.018       -0.013
+B                  -0.051         -0.019          0.007        0.072        0.063        0.030        0.001
+RM                  0.007         -0.018         -0.017        0.017        0.025       -0.019        0.013
+RB                  0.009         -0.032          0.003        0.043        0.025        0.012       -0.006
+MB                 -0.009          0.013         -0.020        0.012        0.006        0.003        0.014
+RMB                -0.005          0.006         -0.010        0.028        0.018        0.022        0.023
+
+   significant (boot CI excludes 0):
+corpus    comparison   diff  n_A_better  boot_lo  boot_hi
+     R CPT16k-SCR16k  0.036           7    0.001    0.141
+     B   CPT2k-SCR2k  0.063           9    0.052    0.219
+   RMB CPT16k-SCR64k -0.010           5   -0.140   -0.018
+
+   by comparison: #CPT better (of 7), mean diff
+               n_cpt_better   mean
+comparison                        
+CPT16k-SCR16k             3 -0.002
+CPT16k-SCR32k             4 -0.002
+CPT16k-SCR64k             3 -0.002
+CPT1k-SCR1k               5  0.019
+CPT2k-SCR2k               5  0.016
+CPT4k-SCR4k               5  0.008
+CPT8k-SCR8k               5  0.007
+
+   emb+amp by comparison:
+               n_cpt_better   mean
+comparison                        
+CPT16k-SCR16k             4 -0.002
+CPT16k-SCR32k             4 -0.002
+CPT16k-SCR64k             2 -0.004
+CPT1k-SCR1k               5  0.019
+CPT2k-SCR2k               5  0.016
+CPT4k-SCR4k               5  0.003
+CPT8k-SCR8k               4  0.004
+
+== vs ZERO_BASE (emb): better 21 / 86 ; CI>0: 0 ; CI<0: 5
+== vs fft (emb): better 85 / 86 ; CI>0: 10 ; CI<0: 0
+
+== M-containing minus R/B/RB (emb)
+    arm     N  M_minus_nonM  n_pos  minM  maxNonM
+    CPT  1000        -0.008      3 0.705    0.764
+    CPT  2000        -0.001      6 0.705    0.753
+    CPT  4000         0.011      6 0.712    0.735
+    CPT  8000         0.057     10 0.735    0.707
+    CPT 16000         0.052     10 0.751    0.719
+Scratch  1000         0.012      6 0.693    0.720
+Scratch  2000         0.022     10 0.705    0.722
+Scratch  4000         0.035     10 0.732    0.723
+Scratch  8000         0.053     10 0.722    0.713
+Scratch 16000         0.052     10 0.745    0.740
+Scratch 32000         0.043     10 0.738    0.744
+Scratch 64000         0.051     10 0.727    0.737
+
+== distance link (negative = closer better)
+view    metric     arm  mean_rho                                          rho_by_N  p_perm_one_sided_neg
+   B       D_W     CPT     0.064                   [0.36, 0.43, 0.21, -0.18, -0.5]                 0.590
+   B       D_W Scratch    -0.276   [-0.79, -0.11, -0.11, -0.04, 0.0, -0.43, -0.46]                 0.213
+   B       D_E     CPT    -0.050                 [0.04, -0.18, 0.18, -0.18, -0.11]                 0.439
+   B       D_E Scratch    -0.092    [-0.21, -0.04, 0.18, 0.18, 0.07, -0.25, -0.57]                 0.399
+   B D_W_noACF     CPT     0.036                  [0.46, 0.64, 0.14, -0.32, -0.75]                 0.551
+   B D_W_noACF Scratch    -0.459 [-0.93, -0.18, -0.46, -0.36, -0.25, -0.61, -0.43]                 0.084
+   B D_E_noACF     CPT    -0.214                 [0.29, 0.43, -0.25, -0.68, -0.86]                 0.212
+   B D_E_noACF Scratch    -0.668 [-0.68, -0.39, -0.89, -0.82, -0.64, -0.82, -0.43]                 0.010
+ C22       D_W     CPT     0.186                  [0.54, 0.68, 0.21, -0.04, -0.46]                 0.759
+ C22       D_W Scratch    -0.204   [-0.86, -0.11, -0.11, 0.04, 0.14, -0.25, -0.29]                 0.280
+ C22       D_E     CPT    -0.236                 [0.0, -0.25, -0.29, -0.43, -0.21]                 0.186
+ C22       D_E Scratch    -0.240 [-0.18, -0.36, -0.07, -0.11, -0.11, -0.32, -0.54]                 0.247
