@@ -144,6 +144,131 @@ def collect_rq1_large() -> pd.DataFrame:
     return df
 
 
+def _parse_large_ds125_label(label: str) -> dict:
+    # e.g. large_f0.125_cpt_lr3e-4_s0_N32000
+    m = re.match(r"large_f([0-9.]+)_(cpt|scratch)_lr([^_]+)_s(\d+)_N(\d+)$", label)
+    if m:
+        return {
+            "data_frac": float(m.group(1)),
+            "arm": m.group(2),
+            "lr": m.group(3),
+            "train_seed": int(m.group(4)),
+            "steps": int(m.group(5)),
+        }
+    return {"data_frac": 0.125, "arm": "other", "lr": "unknown", "train_seed": -1, "steps": -1}
+
+
+def collect_rq1_large_data_scaling_125() -> pd.DataFrame:
+    ds_root = PRJ / "cpt_vs_scratch/large_data_scaling_125"
+    res_root = ds_root / "results"
+    eval_dir = res_root / "eval_tuned"
+    rows = []
+
+    labels = sorted(
+        d.name for d in eval_dir.iterdir()
+        if d.is_dir() and d.name != "data"
+    ) if eval_dir.exists() else []
+
+    for lab in labels:
+        meta = _parse_large_ds125_label(lab)
+        # 5 Table 7 tasks
+        for task, kind, mkey, direction in TABLE7_TASKS:
+            vals = []
+            for seed in (42, 43, 44, 45, 46):
+                f = eval_dir / lab / f"seed_{seed}" / task / "results.json"
+                if f.exists():
+                    vals.append(_extract_metric(json.loads(f.read_text()), mkey))
+            if vals:
+                rows.append({
+                    "label": lab,
+                    "size": "large",
+                    **meta,
+                    "task": task,
+                    "metric_name": mkey,
+                    "direction": direction,
+                    "mean": float(np.mean(vals)),
+                    "sd": float(np.std(vals, ddof=1)) if len(vals) > 1 else np.nan,
+                    "n_eval_units": len(vals),
+                    "protocol": "table7_linear_5seeds",
+                    "source": "large_data_scaling_125",
+                })
+        # Turning Chatter Q2
+        tc_meta = res_root / "turning_chatter/oof" / f"emb__{lab}.json"
+        if tc_meta.exists():
+            d = json.loads(tc_meta.read_text())
+            reps = d.get("chunk_fw_reps", [])
+            rows.append({
+                "label": lab,
+                "size": "large",
+                **meta,
+                "task": "turning_chatter",
+                "metric_name": "chunk_fw",
+                "direction": "up",
+                "mean": float(d["chunk_fw_mean"]),
+                "sd": float(d["chunk_fw_sd"]),
+                "n_eval_units": len(reps),
+                "protocol": "turning_chatter_q2",
+                "source": "large_data_scaling_125",
+            })
+        # McMaster LOCO Ridge
+        mc_sum = res_root / "mcmaster" / lab / "summary.csv"
+        mc_pg = res_root / "mcmaster" / lab / "per_group_metrics.csv"
+        if mc_sum.exists():
+            srow = pd.read_csv(mc_sum).iloc[0]
+            sd_cells = float(pd.read_csv(mc_pg)["mae"].std(ddof=1)) if mc_pg.exists() else np.nan
+            rows.append({
+                "label": lab,
+                "size": "large",
+                **meta,
+                "task": "mcmaster",
+                "metric_name": "cell_macro_mae",
+                "direction": "down",
+                "mean": float(srow["cell_macro_mae"]),
+                "sd": sd_cells,
+                "n_eval_units": 3,
+                "protocol": "mcmaster_loco_ridge",
+                "source": "large_data_scaling_125",
+            })
+
+    df = pd.DataFrame(rows).sort_values(["arm", "lr", "train_seed", "steps", "task"]).reset_index(drop=True)
+    df.to_csv(OUT / "rq1_large_data_scaling_125_per_checkpoint_7tasks.csv", index=False)
+
+    # Also save val_loss_large_0125.csv under results/rq1_large/data_scaling_125/
+    sec_out = REPO / "results/rq1_large/data_scaling_125"
+    sec_out.mkdir(parents=True, exist_ok=True)
+
+    vrows = []
+    runs_dir = ds_root / "runs"
+    if runs_dir.exists():
+        for rdir in sorted(runs_dir.iterdir()):
+            vf = rdir / "logs/val_full.jsonl"
+            if not vf.exists():
+                continue
+            m = re.match(r"large_f([0-9.]+)_(cpt|scratch)_lr([^_]+)_s(\d+)$", rdir.name)
+            arm = m.group(2) if m else rdir.name
+            lr = m.group(3) if m else "unknown"
+            seed = int(m.group(4)) if m else -1
+            for line in vf.read_text().splitlines():
+                if not line.strip():
+                    continue
+                rec = json.loads(line)
+                vrows.append({
+                    "run": rdir.name,
+                    "data_frac": 0.125,
+                    "arm": arm,
+                    "lr": lr,
+                    "train_seed": seed,
+                    "phase": rec["phase"],
+                    "step": int(rec["step"]),
+                    "val_loss": float(rec["val_loss"]),
+                })
+    if vrows:
+        pd.DataFrame(vrows).sort_values(["arm", "phase", "step"]).to_csv(
+            sec_out / "val_loss_large_0125.csv", index=False
+        )
+    return df
+
+
 def _parse_small_label(label: str) -> dict:
     # e.g. A1_lr1e-3_s0_N64000, A2_lr1e-3_s1_N128000, R_s0, A0, v3_small
     m = re.match(r"(A1|A2)_lr([^_]+)_s(\d+)_N(\d+)$", label)
@@ -354,12 +479,14 @@ def copy_other_unified():
 
 def main():
     df_l = collect_rq1_large()
+    df_l125 = collect_rq1_large_data_scaling_125()
     df_s = collect_rq1_small()
     copy_other_unified()
-    print(f"rq1_large_per_checkpoint_7tasks.csv : {len(df_l)} rows ({df_l['label'].nunique()} checkpoints)")
-    print(f"rq1_small_per_checkpoint_7tasks.csv : {len(df_s)} rows ({df_s['label'].nunique()} checkpoints)")
+    print(f"rq1_large_per_checkpoint_7tasks.csv                  : {len(df_l)} rows ({df_l['label'].nunique()} checkpoints)")
+    print(f"rq1_large_data_scaling_125_per_checkpoint_7tasks.csv : {len(df_l125)} rows ({df_l125['label'].nunique()} checkpoints)")
+    print(f"rq1_small_per_checkpoint_7tasks.csv                  : {len(df_s)} rows ({df_s['label'].nunique()} checkpoints)")
     for p in sorted(OUT.glob("*.csv")):
-        print(f"  unified/{p.name:42s} ({p.stat().st_size/1024:6.1f} KB)")
+        print(f"  unified/{p.name:54s} ({p.stat().st_size/1024:6.1f} KB)")
 
 
 if __name__ == "__main__":

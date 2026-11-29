@@ -1,6 +1,6 @@
 # Analysis Agent Master Manifest (`ANALYSIS_MANIFEST.md`)
 
-Last refreshed: **2026-11-29 16:45 KST**  
+Last refreshed: **2026-11-29 19:55 KST**  
 Purpose: Single-entry handoff document for downstream analysis / paper-writing agents (e.g., Claude). Read this file and [`protocols/DOWNSTREAM_EVAL_PROTOCOL.md`](./protocols/DOWNSTREAM_EVAL_PROTOCOL.md) first before touching any CSV/JSON.
 
 > **Tip for LLM context upload**: Lightweight vector PDFs (~1.1 MiB total) live directly inside `results/*/figures/` and `results/forgetting/`. High-resolution raster PNGs (~12 MiB) are isolated in root [`figures_png/`](./figures_png/) so you can exclude `figures_png/` when attaching this repo to an LLM context window.
@@ -47,6 +47,7 @@ All 7 pure manufacturing downstream tasks use **100% Frozen Encoder + L2-Regular
 | `rq1_small_7tasks_3seed_summary.csv` | Task × Budget (`2k–128k`) | `task, N, A1_mean, A1_sd, A2_mean, A2_sd, delta, ci_lo, ci_hi, sig, z, A1_vs_A0, A2_vs_A0` | **Primary RQ1 Small 3-seed 7-task table & pooled z** (uses Q2 TC `q2tc`) |
 | `rq1_small_per_checkpoint_7tasks.csv` | Checkpoint × Task | `label, arm, lr, train_seed, steps, task, metric_name, direction, mean, sd, n_eval_units` | Per-seed / per-LR (`1e-3`, `1e-4`) Small curves, `A0`, `R`, `v3_small` |
 | `rq1_large_per_checkpoint_7tasks.csv` | Checkpoint × Task | `label, arm, lr, train_seed, steps, task, metric_name, direction, mean, sd, n_eval_units` | **Primary RQ1 Large table** — **Main Large CPT = `lr=3e-4`** (matched with Scratch `lr=3e-4`); `cpt_lr1e-5` is LR sensitivity only |
+| `rq1_large_data_scaling_125_per_checkpoint_7tasks.csv` | Checkpoint × Task (`data_frac=0.125`) | `label, data_frac, arm, lr, train_seed, steps, task, metric_name, direction, mean, sd, n_eval_units` | **RQ1 Large 12.5% Data-Scaling** — `large_f0.125_cpt_lr3e-4_s0` (`1k–32k`, complete) + `large_f0.125_scratch_lr3e-4_s0` (`1k` complete; `2k–32k` running); val loss in `results/rq1_large/data_scaling_125/val_loss_large_0125.csv` |
 | `v3_scaling_7tasks_comparison.csv` | Model Size × Task | `size, task, metric, n, vanilla_mean, v3_mean, delta, ci_lo, ci_hi, rel_gain_pct, verdict` | **Scaling / Practical Impact (`v3_{small,base,large}` vs. Vanilla)** |
 | `rq2_fe_all_encoders_1k_16k.csv` | Encoder × Budget (`1k–16k`) | `encoder, corpus, arm, steps, mcmaster_mae, paderborn_ba, cnc_mae, ...` | **RQ2 16-family matrix** (`R/M/B/RM/RB/MB/RMB` × `CPT/SCR`) |
 | `rq2_mb_3seed_summary.csv` | Corpus (`M/B/MB`) × Arm × Budget | 3-seed mean/SD for `M`, `B`, `MB` (`1k–16k`) | **RQ2 multi-seed robustness** |
@@ -86,17 +87,19 @@ All 7 pure manufacturing downstream tasks use **100% Frozen Encoder + L2-Regular
 
 ---
 
-## 4. Known In-Flight Experiments (as of 2026-11-29 15:12 KST)
+## 4. Known In-Flight Experiments (as of 2026-11-29 19:55 KST)
 
 Completed since initial release (now included in `results/unified/` and `checkpoints/HF_CHECKPOINT_MANIFEST.csv`):
-- `large_cpt_lr3e-4_s0`: `N=2000, 4000, 8000, 16000, 32000, 64000` (all 7 tasks complete)
-- `large_scratch_lr3e-4_s0`: `N=128000` (all 7 tasks complete)
+- `large_cpt_lr3e-4_s0` (100% data): `N=2000, 4000, 8000, 16000, 32000, 64000` (all 7 tasks complete)
+- `large_scratch_lr3e-4_s0` (100% data): `N=128000` (all 7 tasks complete)
+- `large_f0.125_cpt_lr3e-4_s0` (12.5% data scaling): `N=1000, 2000, 4000, 8000, 16000, 32000` (all 7 tasks + val loss complete)
+- `large_f0.125_scratch_lr3e-4_s0` (12.5% data scaling): `N=1000` (7 tasks complete)
 - Small & Large Catastrophic Forgetting (Zero-Shot Imputation + Frozen-Encoder Head Refit)
 - RQ2 Unseen-5 3-seed evaluation (`results/rq2_domain_composition/q2_unseen5/`)
 
 Currently still running on the cluster:
-1. `large_cpt_lr3e-4_s0` → `N=128000` stage 3 (running on `server02`, ~step 83.4k/115.2k)
-2. `large_data_scaling_125` (12.5% data regime, Large CPT vs. Scratch `s0`, running on `server01`/`server03`)
+1. `large_cpt_lr3e-4_s0` → `N=128000` stage 3 (`server02`)
+2. `large_f0.125_scratch_lr3e-4_s0` → `N=2000..32000` decay & eval (`server03`)
 
 Once those runs finish and are evaluated, run:
 ```bash
