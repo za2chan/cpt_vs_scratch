@@ -80,6 +80,21 @@ def discover_checkpoints(include_n0: bool = False) -> list[dict]:
                 add(p, "rq1_large", "core", "large", "65_domain", arm, lr, seed,
                     "ready", f"rq1_large/{canonical_run}/{p.name}")
 
+    # 2b) Large 12.5% data-scaling (cpt_vs_scratch/large_data_scaling_125/runs)
+    lds_root = PRJ / "cpt_vs_scratch/large_data_scaling_125/runs"
+    if lds_root.exists():
+        for run_dir in sorted(lds_root.iterdir()):
+            if not run_dir.is_dir():
+                continue
+            m = re.match(r"large_f0\.125_(cpt|scratch)_lr([^_]+)_s(\d+)$", run_dir.name)
+            if not m:
+                continue
+            arm = "CPT" if m.group(1) == "cpt" else "Scratch"
+            lr, seed = m.group(2), f"s{m.group(3)}"
+            for p in sorted((run_dir / "models").glob("model_N*.pth")):
+                add(p, "large_data_scaling_125", "core", "large", "65_domain_f0.125", arm, lr, seed,
+                    "ready", f"large_data_scaling_125/{run_dir.name}/{p.name}")
+
     # 3) RQ1-Small main (cpt_vs_scratch/train/runs/main)
     sroot = PRJ / "cpt_vs_scratch/train/runs/main"
     if sroot.exists():
@@ -93,6 +108,36 @@ def discover_checkpoints(include_n0: bool = False) -> list[dict]:
             for p in sorted((run_dir / "models").glob("model_N*.pth")):
                 add(p, grp, "core", "small", "65_domain", arm, lr, seed,
                     "ready", f"{grp}/{run_dir.name}/{p.name}")
+
+    # 3b) Small 12.5% data-scaling (cpt_vs_scratch/data_scaling_125/runs)
+    sds_root = PRJ / "cpt_vs_scratch/data_scaling_125/runs"
+    if sds_root.exists():
+        for run_dir in sorted(sds_root.iterdir()):
+            if not run_dir.is_dir():
+                continue
+            m = re.match(r"f0\.125_(A1|A2)_s(\d+)$", run_dir.name)
+            if not m:
+                continue
+            arm = "CPT" if m.group(1) == "A1" else "Scratch"
+            seed = f"s{m.group(2)}"
+            for p in sorted((run_dir / "models").glob("model_N*.pth")):
+                add(p, "small_data_scaling_125", "core", "small", "65_domain_f0.125", arm, "1e-3", seed,
+                    "ready", f"small_data_scaling_125/{run_dir.name}/{p.name}")
+
+    # 3c) RQ2 Data-Scaling & Fixed-Mask Probe (cpt_vs_scratch/rq2_data_scaling_probe/runs)
+    probe_root = PRJ / "cpt_vs_scratch/rq2_data_scaling_probe/runs"
+    if probe_root.exists():
+        for run_dir in sorted(probe_root.iterdir()):
+            if not run_dir.is_dir():
+                continue
+            m = re.match(r"(fixed|ext64k)_f([^_]+)_(A1|A2)_s(\d+)$", run_dir.name)
+            if not m:
+                continue
+            mode, frac, arm_code, seed = m.group(1), m.group(2), m.group(3), f"s{m.group(4)}"
+            arm = "CPT" if arm_code == "A1" else "Scratch"
+            for p in sorted((run_dir / "models").glob("model_N*.pth")):
+                add(p, "rq2_data_scaling_probe", "core", "small", f"65_domain_{mode}_f{frac}", arm, "1e-3", seed,
+                    "ready", f"rq2_data_scaling_probe/{run_dir.name}/{p.name}")
 
     # 4) RQ2-Small main + recover (manufacturing_adaptation_strategy/runs)
     q2root = PRJ / "manufacturing_adaptation_strategy/runs"
@@ -110,14 +155,30 @@ def discover_checkpoints(include_n0: bool = False) -> list[dict]:
                 add(p, "rq2_small", "core", "small", corpus, arm, lr, seed,
                     "ready", f"rq2_small/{run_dir.name}/{p.name}")
 
+    # 4b) RQ2-Large (cpt_vs_scratch/large_rq2/runs)
+    lrq2_root = PRJ / "cpt_vs_scratch/large_rq2/runs"
+    if lrq2_root.exists():
+        for run_dir in sorted(lrq2_root.glob("large_rq2_*")):
+            if not run_dir.is_dir():
+                continue
+            m = re.match(r"large_rq2_([A-Z]+)_(cpt|scratch)_lr([^_]+)_s(\d+)$", run_dir.name)
+            if not m:
+                continue
+            corpus, arm_code, lr, seed = m.group(1), m.group(2), m.group(3), f"s{m.group(4)}"
+            arm = "CPT" if arm_code == "cpt" else "Scratch"
+            for p in sorted((run_dir / "models").glob("model_N*.pth")):
+                add(p, "large_rq2", "large_rq2", "large", corpus, arm, lr, seed,
+                    "ready", f"large_rq2/{run_dir.name}/{p.name}")
+
     # 5) Optional auxiliary experiments (listed separately so user has full visibility)
     aux_specs = [
-        ("aux_data_scaling_125", PRJ / "cpt_vs_scratch/data_scaling_125/runs"),
         ("aux_layer_reuse_pilot", PRJ / "cpt_vs_scratch/layer_reuse_pilot/runs"),
         ("aux_huber_pilot", PRJ / "cpt_vs_scratch/train/runs/huber_pilot"),
         ("aux_rho1_filter", PRJ / "cpt_vs_scratch/train/runs/rho1_filter"),
         ("aux_winfilter", PRJ / "cpt_vs_scratch/train/runs/winfilter"),
+        ("aux_small_pilot", PRJ / "cpt_vs_scratch/train/runs/pilot"),
         ("aux_rq2_lr_probe", PRJ / "manufacturing_adaptation_strategy/runs/lr_probe"),
+        ("aux_rq2_pilot4k", PRJ / "manufacturing_adaptation_strategy/runs/pilot4k"),
     ]
     for grp, root in aux_specs:
         if not root.exists():
@@ -195,6 +256,8 @@ def main():
 
     core_cnt = sum(c for (t, _), (c, _) in by_grp.items() if t == "core")
     core_gib = sum(b for (t, _), (_, b) in by_grp.items() if t == "core") / (1024 ** 3)
+    lrq2_cnt = sum(c for (t, _), (c, _) in by_grp.items() if t == "large_rq2")
+    lrq2_gib = sum(b for (t, _), (_, b) in by_grp.items() if t == "large_rq2") / (1024 ** 3)
     aux_cnt = sum(c for (t, _), (c, _) in by_grp.items() if t == "optional_aux")
     aux_gib = sum(b for (t, _), (_, b) in by_grp.items() if t == "optional_aux") / (1024 ** 3)
 
@@ -211,41 +274,43 @@ def main():
         "|---|---|---:|---:|---|",
     ]
     notes = {
-        "rq1_large": "Large CPT (`lr1e-5`, `lr3e-4`) + Large Scratch (`lr3e-4`, s0–s2)",
+        "rq1_large": "Large CPT (`lr1e-5`, `lr3e-4` 2k–128k) + Large Scratch (`lr3e-4`, s0–s2)",
+        "large_data_scaling_125": "Large 12.5% 데이터 스케일링 (`CPT`/`Scratch`, 1k–32k)",
         "rq1_small_lr1e-3": "Small 65-domain 메인 (`A1`/`A2`, s0–s2, 2k–128k)",
         "rq1_small_lr1e-4": "Small 65-domain LR 민감도 (`A1`, s0–s2, 2k–128k)",
+        "small_data_scaling_125": "Small 12.5% 데이터 스케일링 3-seed (`A1`/`A2`, 1k–32k)",
+        "rq2_data_scaling_probe": "Small 고정 마스크 (`1/8`, `Full`) + `1/8` 64k 연장",
         "rq2_small": "Small 도메인 구성 (`M/B/MB` 3-seed + `R/RM/RB/RMB` 1-seed, 1k–64k)",
+        "large_rq2": "Large 도메인 구성 완료분 (`B`/`MB` × `CPT`/`Scratch`, 1k–32k)",
         "v3_already_backed_up": "이미 백업 완료 (`postech-lst/mfm-moment-post-nomax-v2-*`)",
     }
     for (tier, grp), (cnt, b) in sorted(by_grp.items()):
         lines.append(f"| `{tier}` | `{grp}` | {cnt} | {b/1024**3:.2f} | {notes.get(grp, '선택 보조 실험')} |")
 
-    pending_large = 1 * 1.29
     lines += [
         "",
         "## 2. 합계 및 예상 필요 공간",
         "",
-        f"- **Core 메인 전 예산 (현재 디스크 완료분, `v3`·`N0` 제외)**: **{core_cnt} files / {core_gib:.2f} GiB**",
-        f"- **진행 중 Large 128k 완료 시 추가 예상** (`large_cpt_lr3e-4_s0` 128k = 1개): **+1 file / +{pending_large:.2f} GiB**",
-        f"- **Core 메인 최종 합계 (진행 중 Large 128k 포함)**: **{core_cnt + 1} files / {core_gib + pending_large:.2f} GiB**",
-        f"- **선택 보조 실험 (`optional_aux`)까지 전부 포함 시**: **+{aux_cnt} files / +{aux_gib:.2f} GiB** → 총 **{core_cnt + 1 + aux_cnt} files / {core_gib + pending_large + aux_gib:.2f} GiB**",
+        f"- **Core 메인 전 예산 (`core`)**: **{core_cnt} files / {core_gib:.2f} GiB**",
+        f"- **Core + Large RQ2 (`core` + `large_rq2`)**: **{core_cnt + lrq2_cnt} files / {core_gib + lrq2_gib:.2f} GiB**",
+        f"- **선택 보조 실험 (`optional_aux`)까지 전부 포함 시**: **+{aux_cnt} files / +{aux_gib:.2f} GiB** → 총 **{core_cnt + lrq2_cnt + aux_cnt} files / {core_gib + lrq2_gib + aux_gib:.2f} GiB**",
         "",
         "## 3. 업로드 실행 방법 (확인 후 실행)",
         "```bash",
-        "# 1) 진행 중 Large 완료 후 매니페스트 갱신",
-        "python3 src/tools/build_hf_manifest.py",
+        "# 1) 매니페스트 갱신",
+        "python3 src/tools/build_hf_manifest.py --workers 16",
         "",
         "# 2) Dry-run 확인 (기본값 — 실제 업로드 안 함)",
-        "/mnt/workspace/jaechan_lee/project/nomax_env/bin/python src/tools/upload_to_hf.py --repo-id postech-lst/mfg-tsfm-checkpoints --tier core",
+        "/mnt/workspace/jaechan_lee/project/nomax_env/bin/python src/tools/upload_to_hf.py --repo-id postech-lst/mfg-tsfm-checkpoints --tier core large_rq2",
         "",
-        "# 3) 실제 업로드 (Private repo 자동 생성, 이미 올라간 동일 경로는 자동 스킵)",
+        "# 3) 실제 고속 배치 업로드 (Private repo 자동 생성, 이미 올라간 동일 경로는 자동 스킵)",
         "HF_HOME=/mnt/workspace/jaechan_lee/.cache/huggingface /mnt/workspace/jaechan_lee/project/nomax_env/bin/python \\",
-        "  src/tools/upload_to_hf.py --repo-id postech-lst/mfg-tsfm-checkpoints --tier core --execute",
+        "  src/tools/upload_to_hf.py --repo-id postech-lst/mfg-tsfm-checkpoints --tier core large_rq2 --execute",
         "```",
     ]
     (CKPT_DIR / "HF_STORAGE_SUMMARY.md").write_text("\n".join(lines) + "\n")
     print(f"Wrote {csv_path} ({len(entries)} rows) and HF_STORAGE_SUMMARY.md")
-    print(f"Core ready: {core_cnt} files, {core_gib:.2f} GiB | Optional aux: {aux_cnt} files, {aux_gib:.2f} GiB")
+    print(f"Core: {core_cnt} files ({core_gib:.2f} GiB) | Large RQ2: {lrq2_cnt} files ({lrq2_gib:.2f} GiB) | Optional aux: {aux_cnt} files ({aux_gib:.2f} GiB)")
 
 
 if __name__ == "__main__":
