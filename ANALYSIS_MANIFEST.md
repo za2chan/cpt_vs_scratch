@@ -50,6 +50,7 @@ All 7 pure manufacturing downstream tasks use **100% Frozen Encoder + L2-Regular
 | `rq1_large_per_checkpoint_7tasks.csv` | Checkpoint × Task | `label, arm, lr, train_seed, steps, task, metric_name, direction, mean, sd, n_eval_units` | **Primary RQ1 Large table** — **Main Large CPT = `lr=3e-4`** (matched with Scratch `lr=3e-4`); `cpt_lr1e-5` is LR sensitivity only |
 | `rq1_large_data_scaling_125_per_checkpoint_7tasks.csv` | Checkpoint × Task (`data_frac=0.125`) | `label, data_frac, arm, lr, train_seed, steps, task, metric_name, direction, mean, sd, n_eval_units` | **RQ1 Large 12.5% Data-Scaling (Complete)** — `large_f0.125_cpt_lr3e-4_s0` & `large_f0.125_scratch_lr3e-4_s0` (`1k–32k`, 12 ckpts × 7 tasks = 84 rows) |
 | `rq1_large_val_loss_100_vs_125.csv` | Run × Phase × Step (`data_frac ∈ {1.0, 0.125}`) | `run, data_frac, arm, lr, train_seed, phase, step, val_loss` | **Large Pretraining Full-Val Loss (100% vs. 12.5%)** — `cpt lr=3e-4/1e-5` & `scratch lr=3e-4 (s0–s2)` on identical 750,923-window 65-domain full val set |
+| `../rq1_large/seed_sd_z/*.csv` | Task (SD) / Checkpoint × Task (z) / Arm × Budget (pooled) | `sd_seed_large, sd_seed_small`; `z_own, z_small`; `z_own_bsf` | **Large own SD_seed & z vs. Large Vanilla** — SD_seed_Large = sqrt(mean_N var_{s0–s2}) from Scratch `lr=3e-4` s0–s2 at 2k–64k (replaces borrowed Small SD_seed). Script: `src/rq1_large/compute_large_seed_sd_z.py` |
 | `v3_scaling_7tasks_comparison.csv` | Model Size × Task | `size, task, metric, n, vanilla_mean, v3_mean, delta, ci_lo, ci_hi, rel_gain_pct, verdict` | **Scaling / Practical Impact (`v3_{small,base,large}` vs. Vanilla)** |
 | `rq2_fe_all_encoders_1k_16k.csv` | Encoder × Budget (`1k–16k`) | `encoder, corpus, arm, steps, mcmaster_mae, paderborn_ba, cnc_mae, ...` | **RQ2 16-family matrix** (`R/M/B/RM/RB/MB/RMB` × `CPT/SCR`) |
 | `rq2_mb_3seed_summary.csv` | Corpus (`M/B/MB`) × Arm × Budget | 3-seed mean/SD for `M`, `B`, `MB` (`1k–16k`) | **RQ2 multi-seed robustness** |
@@ -95,11 +96,14 @@ All 7 pure manufacturing downstream tasks use **100% Frozen Encoder + L2-Regular
 
 ---
 
-## 4. Known In-Flight Experiments (as of 2026-11-30 01:52 KST)
+## 4. Known In-Flight Experiments (as of 2026-11-30 09:40 KST)
 
 Completed since initial release (now included in `results/unified/` and `checkpoints/HF_CHECKPOINT_MANIFEST.csv`):
 - `large_cpt_lr3e-4_s0` (100% data): `N=2000, 4000, 8000, 16000, 32000, 64000` (all 7 canonical tasks complete)
 - `large_scratch_lr3e-4_s0` (100% data): `N=128000` (all 7 canonical tasks complete)
+- `large_cpt_lr3e-4_s0` (100% data): `N=128000` stage 3 (7 tasks + full val loss 0.2133) — 7-task mean gain 7.45% (64k: 7.76%, plateau)
+- `large_scratch_lr3e-4_s1/s2` (100% data): `N=2000–16000` decay + 7 tasks + full val loss → **Large Scratch now 3 seeds at every budget 2k–64k**
+- Large own SD_seed & z (`results/rq1_large/seed_sd_z/`)
 - `large_f0.125_cpt_lr3e-4_s0` & `large_f0.125_scratch_lr3e-4_s0` (12.5% data scaling): `N=1000..32000` (12 checkpoints × 7 canonical tasks = 84 rows + full val loss complete)
 - `f0.125_A1/A2` Small 12.5% data scaling: **all 36 checkpoints (`s0–s2 × 1k–32k`) × 7 canonical tasks = 252 rows complete**, including Q2 `turning_chatter_q2` (`chunk_fw`) + per-seed val loss (`results/unified/rq1_small_data_scaling_125_per_checkpoint_7tasks.csv`, `results/rq1_small/data_scaling_125/`)
 - Small & Large Catastrophic Forgetting (Zero-Shot Imputation + Frozen-Encoder Head Refit)
@@ -107,7 +111,7 @@ Completed since initial release (now included in `results/unified/` and `checkpo
 - 31 detailed reports & protocol audits consolidated under `docs/reports/`
 
 Currently still running on the cluster:
-1. `large_cpt_lr3e-4_s0` → `N=128000` stage 3 (`server02`)
+- (none for RQ1 Large; Large RQ2 queue was cancelled 2026-11-30)
 
 Once those runs finish and are evaluated, run:
 ```bash

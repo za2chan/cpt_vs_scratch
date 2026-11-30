@@ -17,6 +17,7 @@ large_cpt_lr3e-4_s0,1.0,cpt,3e-4,0,decay_N008000,8000,0.22411071144124095
 large_cpt_lr3e-4_s0,1.0,cpt,3e-4,0,decay_N016000,16000,0.22146568650563758
 large_cpt_lr3e-4_s0,1.0,cpt,3e-4,0,decay_N032000,32000,0.21851649160106051
 large_cpt_lr3e-4_s0,1.0,cpt,3e-4,0,decay_N064000,64000,0.2158323815296972
+large_cpt_lr3e-4_s0,1.0,cpt,3e-4,0,decay_N128000,128000,0.21325440187632594
 large_cpt_lr3e-4_s0,1.0,cpt,3e-4,0,stable,1800,0.23577293902258784
 large_cpt_lr3e-4_s0,1.0,cpt,3e-4,0,stable,3600,0.23096442442240528
 large_cpt_lr3e-4_s0,1.0,cpt,3e-4,0,stable,7200,0.2271918785766181
@@ -39,6 +40,10 @@ large_scratch_lr3e-4_s0,1.0,scratch,3e-4,0,stable,28800,0.23163510371697382
 large_scratch_lr3e-4_s0,1.0,scratch,3e-4,0,stable,57600,0.22326960291440917
 large_scratch_lr3e-4_s0,1.0,scratch,3e-4,0,stable,86400,0.22093179966666307
 large_scratch_lr3e-4_s0,1.0,scratch,3e-4,0,stable,115200,0.2186587679576428
+large_scratch_lr3e-4_s1,1.0,scratch,3e-4,1,decay_N002000,2000,0.2568815539356006
+large_scratch_lr3e-4_s1,1.0,scratch,3e-4,1,decay_N004000,4000,0.2663969995921764
+large_scratch_lr3e-4_s1,1.0,scratch,3e-4,1,decay_N008000,8000,0.2663815574927806
+large_scratch_lr3e-4_s1,1.0,scratch,3e-4,1,decay_N016000,16000,0.23956432308681716
 large_scratch_lr3e-4_s1,1.0,scratch,3e-4,1,decay_N032000,32000,0.226614979476216
 large_scratch_lr3e-4_s1,1.0,scratch,3e-4,1,decay_N064000,64000,0.22048201424117617
 large_scratch_lr3e-4_s1,1.0,scratch,3e-4,1,stable,1800,0.26315970165084573
@@ -47,6 +52,10 @@ large_scratch_lr3e-4_s1,1.0,scratch,3e-4,1,stable,7200,0.2801704308889244
 large_scratch_lr3e-4_s1,1.0,scratch,3e-4,1,stable,14400,0.24602448966603757
 large_scratch_lr3e-4_s1,1.0,scratch,3e-4,1,stable,28800,0.2292499940465092
 large_scratch_lr3e-4_s1,1.0,scratch,3e-4,1,stable,57600,0.22291717314899012
+large_scratch_lr3e-4_s2,1.0,scratch,3e-4,2,decay_N002000,2000,0.2532790218167294
+large_scratch_lr3e-4_s2,1.0,scratch,3e-4,2,decay_N004000,4000,0.2522649137216835
+large_scratch_lr3e-4_s2,1.0,scratch,3e-4,2,decay_N008000,8000,0.25077931188973357
+large_scratch_lr3e-4_s2,1.0,scratch,3e-4,2,decay_N016000,16000,0.23610904583391604
 large_scratch_lr3e-4_s2,1.0,scratch,3e-4,2,decay_N032000,32000,0.2271104899372486
 large_scratch_lr3e-4_s2,1.0,scratch,3e-4,2,decay_N064000,64000,0.22173263072669713
 large_scratch_lr3e-4_s2,1.0,scratch,3e-4,2,stable,1800,0.26001048614384614
