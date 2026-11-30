@@ -1,6 +1,6 @@
 # Analysis Agent Master Manifest (`ANALYSIS_MANIFEST.md`)
 
-Last refreshed: **2026-11-30 14:52 KST**  
+Last refreshed: **2026-11-30 20:22 KST**  
 Purpose: Single-entry handoff document for downstream analysis / paper-writing agents (e.g., Claude). Read this file and [`protocols/DOWNSTREAM_EVAL_PROTOCOL.md`](./protocols/DOWNSTREAM_EVAL_PROTOCOL.md) first before touching any CSV/JSON.
 
 > **Tip for LLM context upload**: Lightweight vector PDFs (~1.1 MiB total) live directly inside `results/*/figures/` and `results/forgetting/`. High-resolution raster PNGs (~12 MiB) are isolated in root [`figures_png/`](./figures_png/) so you can exclude `figures_png/` when attaching this repo to an LLM context window.
