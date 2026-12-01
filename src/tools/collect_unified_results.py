@@ -440,6 +440,8 @@ def collect_rq1_small() -> pd.DataFrame:
 
     # 3) McMaster LOCO Ridge for Q1 Small
     mc_csv = BRAIN_2023 / "results_65dom/mcmaster_all_65dom.csv"
+    if not mc_csv.exists():
+        mc_csv = REPO / "results/rq1_small/mcmaster/mcmaster_all_65dom.csv"
     if mc_csv.exists():
         mc_df = pd.read_csv(mc_csv)
         if "model" in mc_df.columns:
@@ -687,16 +689,171 @@ def copy_other_unified():
             print(f"WARN optional unified source missing: {src}")
 
 
+def _parse_large_rq2_label(label: str) -> dict | None:
+    # e.g. large_rq2_MB_cpt_lr3e-4_s0_N32000, large_rq2_B_scratch_lr3e-4_s0_N1000
+    m = re.match(r"large_rq2_(R|M|B|RM|RB|MB|MB1M|RMB)_(cpt|scratch)_lr([^_]+)_s(\d+)_N(\d+)$", label)
+    if not m:
+        return None
+    return {
+        "corpus": m.group(1),
+        "arm": m.group(2),
+        "lr": m.group(3),
+        "train_seed": int(m.group(4)),
+        "steps": int(m.group(5)),
+    }
+
+
+def collect_rq2_large() -> tuple[pd.DataFrame, pd.DataFrame]:
+    rq2_root = PRJ / "cpt_vs_scratch/large_rq2"
+    res_root = rq2_root / "results"
+    eval_dir = res_root / "eval_tuned"
+    rows = []
+
+    labels = sorted(
+        d.name for d in eval_dir.iterdir()
+        if d.is_dir() and d.name != "data"
+    ) if eval_dir.exists() else []
+
+    for lab in labels:
+        meta = _parse_large_rq2_label(lab)
+        if meta is None:
+            continue
+        ckpt_rows = []
+        # 5 Table 7 tasks (require all 5 head seeds 42..46 so in-flight evals are excluded)
+        for task, kind, mkey, direction in TABLE7_TASKS:
+            vals = []
+            for seed in (42, 43, 44, 45, 46):
+                f = eval_dir / lab / f"seed_{seed}" / task / "results.json"
+                if f.exists():
+                    vals.append(_extract_metric(json.loads(f.read_text()), mkey))
+            if len(vals) == 5:
+                ckpt_rows.append({
+                    "label": lab,
+                    "size": "large",
+                    **meta,
+                    "task": task,
+                    "metric_name": mkey,
+                    "direction": direction,
+                    "mean": float(np.mean(vals)),
+                    "sd": float(np.std(vals, ddof=1)),
+                    "n_eval_units": len(vals),
+                    "protocol": "table7_linear_5seeds",
+                    "source": "large_rq2",
+                })
+        # Turning Chatter Q2
+        tc_meta = res_root / "turning_chatter/oof" / f"emb__{lab}.json"
+        if tc_meta.exists():
+            d = json.loads(tc_meta.read_text())
+            reps = d.get("chunk_fw_reps", [])
+            if len(reps) == 10:
+                ckpt_rows.append({
+                    "label": lab,
+                    "size": "large",
+                    **meta,
+                    "task": "turning_chatter",
+                    "metric_name": "chunk_fw",
+                    "direction": "up",
+                    "mean": float(d["chunk_fw_mean"]),
+                    "sd": float(d["chunk_fw_sd"]),
+                    "n_eval_units": len(reps),
+                    "protocol": "turning_chatter_q2",
+                    "source": "large_rq2",
+                })
+        # McMaster LOCO Ridge
+        mc_sum = res_root / "mcmaster" / lab / "summary.csv"
+        mc_pg = res_root / "mcmaster" / lab / "per_group_metrics.csv"
+        if mc_sum.exists():
+            srow = pd.read_csv(mc_sum).iloc[0]
+            sd_cells = float(pd.read_csv(mc_pg)["mae"].std(ddof=1)) if mc_pg.exists() else np.nan
+            ckpt_rows.append({
+                "label": lab,
+                "size": "large",
+                **meta,
+                "task": "mcmaster",
+                "metric_name": "cell_macro_mae",
+                "direction": "down",
+                "mean": float(srow["cell_macro_mae"]),
+                "sd": sd_cells,
+                "n_eval_units": 3,
+                "protocol": "mcmaster_loco_ridge",
+                "source": "large_rq2",
+            })
+        # Emit only complete 7-task checkpoints
+        if len(ckpt_rows) == 7:
+            rows.extend(ckpt_rows)
+
+    cols = [
+        "label", "size", "corpus", "arm", "lr", "train_seed", "steps",
+        "task", "metric_name", "direction", "mean", "sd", "n_eval_units", "protocol", "source",
+    ]
+    df = pd.DataFrame(rows, columns=cols)
+    if len(df):
+        df = df.sort_values(["corpus", "arm", "lr", "train_seed", "steps", "task"]).reset_index(drop=True)
+    df.to_csv(OUT / "rq2_large_per_checkpoint_7tasks.csv", index=False)
+
+    # Collect per-field (R, M, B) validation reconstruction loss from decay checkpoints
+    sec_out = REPO / "results/rq2_domain_composition/large_rq2"
+    sec_out.mkdir(parents=True, exist_ok=True)
+    vrows = []
+    ds_rows = []
+    runs_dir = rq2_root / "runs"
+    if runs_dir.exists():
+        for rdir in sorted(runs_dir.iterdir()):
+            if not rdir.is_dir() or rdir.name.startswith("."):
+                continue
+            m = re.match(r"large_rq2_(R|M|B|RM|RB|MB|MB1M|RMB)_(cpt|scratch)_lr([^_]+)_s(\d+)$", rdir.name)
+            if not m:
+                continue
+            corpus, arm, lr, seed = m.group(1), m.group(2), m.group(3), int(m.group(4))
+            for vf in sorted((rdir / "logs").glob("val_rmb_model_N*.json")):
+                bm = re.search(r"N(\d+)\.json$", vf.name)
+                if not bm:
+                    continue
+                steps = int(bm.group(1))
+                rec = json.loads(vf.read_text())
+                base_rec = {
+                    "run": rdir.name,
+                    "corpus": corpus,
+                    "arm": arm,
+                    "lr": lr,
+                    "train_seed": seed,
+                    "steps": steps,
+                    "loss_R": float(rec["loss_R"]),
+                    "loss_M": float(rec["loss_M"]),
+                    "loss_B": float(rec["loss_B"]),
+                    "primary_mean3": float(rec["primary_mean3"]),
+                    "pooled_all_val": float(rec["pooled_all_val"]),
+                }
+                vrows.append(base_rec)
+                by_ds = rec.get("by_dataset", {})
+                if by_ds:
+                    ds_rows.append({**base_rec, **{k: float(v) for k, v in sorted(by_ds.items())}})
+
+    df_val = pd.DataFrame(vrows)
+    if len(df_val):
+        df_val = df_val.sort_values(["corpus", "arm", "lr", "train_seed", "steps"]).reset_index(drop=True)
+        df_val.to_csv(OUT / "rq2_large_val_loss_rmb.csv", index=False)
+        df_val.to_csv(sec_out / "val_loss_rmb.csv", index=False)
+    if ds_rows:
+        pd.DataFrame(ds_rows).sort_values(["corpus", "arm", "lr", "train_seed", "steps"]).to_csv(
+            sec_out / "val_loss_rmb_by_dataset.csv", index=False
+        )
+    return df, df_val
+
+
 def main():
     df_l = collect_rq1_large()
     df_l125 = collect_rq1_large_data_scaling_125()
     df_s = collect_rq1_small()
     df_s125 = collect_rq1_small_data_scaling_125()
+    df_rq2_l, df_rq2_l_val = collect_rq2_large()
     copy_other_unified()
     print(f"rq1_large_per_checkpoint_7tasks.csv                  : {len(df_l)} rows ({df_l['label'].nunique()} checkpoints)")
     print(f"rq1_large_data_scaling_125_per_checkpoint_7tasks.csv : {len(df_l125)} rows ({df_l125['label'].nunique()} checkpoints)")
     print(f"rq1_small_per_checkpoint_7tasks.csv                  : {len(df_s)} rows ({df_s['label'].nunique()} checkpoints)")
     print(f"rq1_small_data_scaling_125_per_checkpoint_7tasks.csv : {len(df_s125)} rows ({df_s125['label'].nunique()} checkpoints)")
+    print(f"rq2_large_per_checkpoint_7tasks.csv                  : {len(df_rq2_l)} rows ({df_rq2_l['label'].nunique()} checkpoints)")
+    print(f"rq2_large_val_loss_rmb.csv                           : {len(df_rq2_l_val)} rows")
     for p in sorted(OUT.glob("*.csv")):
         print(f"  unified/{p.name:54s} ({p.stat().st_size/1024:6.1f} KB)")
 
