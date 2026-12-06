@@ -1,6 +1,6 @@
 # Analysis Agent Master Manifest (`ANALYSIS_MANIFEST.md`)
 
-Last refreshed: **2026-12-01 22:20 KST**  
+Last refreshed: **2026-12-06 20:41 KST**  
 Purpose: Single-entry handoff document for downstream analysis / paper-writing agents (e.g., Claude). Read this file and [`protocols/DOWNSTREAM_EVAL_PROTOCOL.md`](./protocols/DOWNSTREAM_EVAL_PROTOCOL.md) first before touching any CSV/JSON.
 
 > **Tip for LLM context upload**: Lightweight vector PDFs (~1.1 MiB total) live directly inside `results/*/figures/` and `results/forgetting/`. High-resolution raster PNGs (~12 MiB) are isolated in root [`figures_png/`](./figures_png/) so you can exclude `figures_png/` when attaching this repo to an LLM context window.
@@ -62,7 +62,7 @@ All 7 pure manufacturing downstream tasks use **100% Frozen Encoder + L2-Regular
 | `rq2_scratch_ext_1k_64k.csv` | Corpus × Budget (`1k–64k`) | Long-format Scratch extension (`32k`, `64k`) across tasks | **RQ2 high-budget positive cross-domain transfer (`MB` vs. target-only)** |
 | `rq2_turning_chatter_summary_all.csv` | Encoder × Condition (`emb`, `emb+amp`) | `chunk_fw_mean, chunk_fw_sd, file_mean, chunk_mean` | **RQ2 Turning Chatter (`chunk_fw`)** across all 86 encoders |
 | `rq2_turning_chatter_grid_emb.csv` | Corpus × Arm × Budget (`1k–64k`) | Pivot grid of Turning Chatter `chunk_fw` (`emb`) | Quick RQ2 TC budget lookup |
-| `rq2_large_per_checkpoint_7tasks.csv` | Checkpoint × Task (`B/MB/M`, Large) | `label, size, corpus, arm, lr, train_seed, steps, task, metric_name, direction, mean, sd, n_eval_units, protocol` | **RQ2 Large Domain Composition (Canonical 7 Tasks)** — `B`/`MB` × `CPT`/`Scratch` 100% complete (`1k–32k`, 24 ckpts × 7 tasks = 168 rows) + `M:CPT` `1k–4k` (21 rows; `M` remaining in-flight). Summary in `results/rq2_domain_composition/large_rq2/summary_tables.md` |
+| `rq2_large_per_checkpoint_7tasks.csv` | Checkpoint × Task (`B/MB/M`, Large) | `label, size, corpus, arm, lr, train_seed, steps, task, metric_name, direction, mean, sd, n_eval_units, protocol` | **RQ2 Large Domain Composition (Canonical 7 Tasks)** — `B`/`MB`/`M` × `CPT`/`Scratch` 100% complete (`1k–32k`, 36 ckpts × 7 tasks = 252 rows). Summary in `results/rq2_domain_composition/large_rq2/summary_tables.md` |
 | `rq2_large_val_loss_rmb.csv` | Run × Budget (`B/MB/M`, Large) | `run, corpus, arm, lr, train_seed, steps, loss_R, loss_M, loss_B, primary_mean3, pooled_all_val` | **RQ2 Large Per-Field (`R/M/B`) Validation Reconstruction Loss** on 66,651-window shared val set (`by_dataset` breakdown in `results/rq2_domain_composition/large_rq2/val_loss_rmb_by_dataset.csv`) |
 | `rq0_linear_probe_summary.csv` | Domain × Task × Baseline/Model | Naive, Seasonal, Raw Linear, `vanilla_large`, `v3_large` | **RQ0 Domain Gap (LP)** + general-domain forgetting check |
 | `rq0_imputation_summary.csv` | Domain × Task × Model | Mean, Linear interp, `vanilla`, `v3` masked MSE | **RQ0 Zero-shot Imputation** |
@@ -113,11 +113,11 @@ Completed since initial release (now included in `results/unified/` and `checkpo
 - `f0.125_A1/A2` Small 12.5% data scaling: **all 36 checkpoints (`s0–s2 × 1k–32k`) × 7 canonical tasks = 252 rows complete**, including Q2 `turning_chatter_q2` (`chunk_fw`) + per-seed val loss (`results/unified/rq1_small_data_scaling_125_per_checkpoint_7tasks.csv`, `results/rq1_small/data_scaling_125/`)
 - Small & Large Catastrophic Forgetting (Zero-Shot Imputation + Frozen-Encoder Head Refit)
 - RQ2 Unseen-5 3-seed evaluation (`results/rq2_domain_composition/q2_unseen5/`)
-- Large RQ2 (`B`, `MB` × `CPT`/`Scratch`, `lr=3e-4`, `s0`, `1k–32k`): **24 checkpoints × 7 canonical tasks = 168 rows + per-field `R/M/B` val loss complete** (`results/unified/rq2_large_per_checkpoint_7tasks.csv`, `results/unified/rq2_large_val_loss_rmb.csv`, `results/rq2_domain_composition/large_rq2/summary_tables.md`)
+- Large RQ2 (`B`, `MB`, `M` × `CPT`/`Scratch`, `lr=3e-4`, `s0`, `1k–32k`): **all 36 checkpoints × 7 canonical tasks = 252 rows + per-field `R/M/B` val loss 100% complete** (`results/unified/rq2_large_per_checkpoint_7tasks.csv`, `results/unified/rq2_large_val_loss_rmb.csv`, `results/rq2_domain_composition/large_rq2/summary_tables.md`)
 - 31 detailed reports & protocol audits consolidated under `docs/reports/`
 
 Currently still running on the cluster:
-- Large RQ2 `M:CPT` (`1k–4k` complete and included; `8k–32k` decay + 7-task eval in-flight) & `M:Scratch` (resumed from `step_22000` -> `28,800` stable + `1k–32k` decay/eval in-flight)
+- (none — all planned RQ1 & RQ2 Small/Large runs complete up to `N=32k` / `128k`)
 
 Once those runs finish and are evaluated, run:
 ```bash

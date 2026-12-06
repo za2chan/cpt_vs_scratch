@@ -281,7 +281,7 @@ def main():
         "small_data_scaling_125": "Small 12.5% 데이터 스케일링 3-seed (`A1`/`A2`, 1k–32k)",
         "rq2_data_scaling_probe": "Small 고정 마스크 (`1/8`, `Full`) + `1/8` 64k 연장",
         "rq2_small": "Small 도메인 구성 (`M/B/MB` 3-seed + `R/RM/RB/RMB` 1-seed, 1k–64k)",
-        "large_rq2": "Large 도메인 구성 완료분 (`B`/`MB` × `CPT`/`Scratch`, 1k–32k)",
+        "large_rq2": "Large 도메인 구성 완료분 (`B`/`MB`/`M` × `CPT`/`Scratch`, 1k–32k)",
         "v3_already_backed_up": "이미 백업 완료 (`postech-lst/mfm-moment-post-nomax-v2-*`)",
     }
     for (tier, grp), (cnt, b) in sorted(by_grp.items()):

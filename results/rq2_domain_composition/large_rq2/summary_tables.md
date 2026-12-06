@@ -1,6 +1,6 @@
 # MOMENT-1-Large RQ2 (Domain Composition: B, MB, M) — Numerical Summary
 
-Generated: **2026-12-01 22:19 KST**  
+Generated: **2026-12-06 20:41 KST**  
 Source: `results/unified/rq2_large_per_checkpoint_7tasks.csv` & `results/unified/rq2_large_val_loss_rmb.csv`  
 Protocol: Canonical 7 manufacturing tasks (5 Table-7 linear probe tasks × 5 head seeds, Turning Chatter Q2 10×5-fold nested CV, McMaster 3-fold LOCO Ridge) + per-field (R, M, B) 66,651-window validation reconstruction loss (`lr=3e-4`, `seed=0`, `MB=2M`).
 
@@ -12,8 +12,8 @@ Protocol: Canonical 7 manufacturing tasks (5 Table-7 linear probe tasks × 5 hea
 | `B` | `scratch` | 1k, 2k, 4k, 8k, 16k, 32k (6/6) | Complete (1k–32k) |
 | `MB` | `cpt` | 1k, 2k, 4k, 8k, 16k, 32k (6/6) | Complete (1k–32k) |
 | `MB` | `scratch` | 1k, 2k, 4k, 8k, 16k, 32k (6/6) | Complete (1k–32k) |
-| `M` | `cpt` | 1k, 2k, 4k (3/6) | In-flight |
-| `M` | `scratch` | — (0/6) | In-flight |
+| `M` | `cpt` | 1k, 2k, 4k, 8k, 16k, 32k (6/6) | Complete (1k–32k) |
+| `M` | `scratch` | 1k, 2k, 4k, 8k, 16k, 32k (6/6) | Complete (1k–32k) |
 
 ## 2. 7-Task Mean Relative Gain (%) vs. Public `vanilla_large`
 
@@ -21,21 +21,22 @@ Protocol: Canonical 7 manufacturing tasks (5 Table-7 linear probe tasks × 5 hea
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | `B` | `cpt` | +4.42% | +3.22% | +4.16% | +2.72% | +2.02% | +2.39% | **+4.42%** |
 | `B` | `scratch` | -9.54% | -4.95% | -6.97% | -10.39% | -10.11% | +1.15% | **+1.15%** |
-| `M` | `cpt` | +0.85% | +1.92% | +2.41% | — | — | — | **+2.41%** |
+| `M` | `cpt` | +0.85% | +1.92% | +2.41% | +2.84% | +3.37% | +3.96% | **+3.96%** |
+| `M` | `scratch` | -5.17% | -3.43% | -1.74% | -7.76% | -2.72% | +2.26% | **+2.26%** |
 | `MB` | `cpt` | +3.14% | +4.62% | +3.55% | +4.67% | +3.92% | +5.41% | **+5.41%** |
 | `MB` | `scratch` | -5.72% | -5.01% | -4.02% | -7.40% | -4.22% | +5.21% | **+5.21%** |
 
-## 3. Per-Task Breakdown at `N=32000` (Complete `B` & `MB` Runs vs. `vanilla_large`)
+## 3. Per-Task Breakdown at `N=32000` (All 6 Runs vs. `vanilla_large`)
 
-| Task (Dir) | `vanilla_large` | `B:CPT` | `B:SCR` | `MB:CPT` | `MB:SCR` |
-|---|---:|---:|---:|---:|---:|
-| `tep` (↑) | 0.9979 | 0.9971 | 0.9952 | 0.9959 | 0.9984 |
-| `sk_chemical` (↑) | 0.4300 | 0.4154 | 0.4764 | 0.4599 | 0.4587 |
-| `hydraulic_system` (↑) | 0.9741 | 0.9845 | 0.9748 | 0.9858 | 0.9839 |
-| `samyang` (↓) | 0.8861 | 0.8944 | 0.8916 | 0.8932 | 0.7808 |
-| `coal_fired_boiler` (↓) | 0.4678 | 0.4264 | 0.4147 | 0.4083 | 0.3942 |
-| `turning_chatter` (↑) | 0.6696 | 0.6835 | 0.6727 | 0.7218 | 0.7059 |
-| `mcmaster` (↓) | 3.5408 | 3.2178 | 4.0269 | 3.1807 | 3.6933 |
+| Task (Dir) | `vanilla_large` | `B:CPT` | `B:SCR` | `M:CPT` | `M:SCR` | `MB:CPT` | `MB:SCR` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `tep` (↑) | 0.9979 | 0.9971 | 0.9952 | 0.9953 | 0.9986 | 0.9959 | 0.9984 |
+| `sk_chemical` (↑) | 0.4300 | 0.4154 | 0.4764 | 0.4677 | 0.4290 | 0.4599 | 0.4587 |
+| `hydraulic_system` (↑) | 0.9741 | 0.9845 | 0.9748 | 0.9832 | 0.9875 | 0.9858 | 0.9839 |
+| `samyang` (↓) | 0.8861 | 0.8944 | 0.8916 | 0.9261 | 0.9391 | 0.8932 | 0.7808 |
+| `coal_fired_boiler` (↓) | 0.4678 | 0.4264 | 0.4147 | 0.4167 | 0.4304 | 0.4083 | 0.3942 |
+| `turning_chatter` (↑) | 0.6696 | 0.6835 | 0.6727 | 0.7168 | 0.7190 | 0.7218 | 0.7059 |
+| `mcmaster` (↓) | 3.5408 | 3.2178 | 4.0269 | 3.3691 | 3.3546 | 3.1807 | 3.6933 |
 
 ## 4. Per-Field Validation Reconstruction Loss (`R`, `M`, `B` on 66,651-window Val Set)
 
@@ -56,6 +57,15 @@ Protocol: Canonical 7 manufacturing tasks (5 Table-7 linear probe tasks × 5 hea
 | `M` | `cpt` | 1000 | 0.49648 | 0.26125 | 0.51639 | 0.42471 | 0.43225 |
 | `M` | `cpt` | 2000 | 0.49079 | 0.24388 | 0.51319 | 0.41595 | 0.42385 |
 | `M` | `cpt` | 4000 | 0.48590 | 0.22966 | 0.50989 | 0.40848 | 0.41666 |
+| `M` | `cpt` | 8000 | 0.48808 | 0.21715 | 0.51050 | 0.40524 | 0.41394 |
+| `M` | `cpt` | 16000 | 0.50194 | 0.20740 | 0.51288 | 0.40741 | 0.41714 |
+| `M` | `cpt` | 32000 | 0.51861 | 0.20155 | 0.51680 | 0.41232 | 0.42306 |
+| `M` | `scratch` | 1000 | 0.59637 | 0.33720 | 0.53625 | 0.48994 | 0.49990 |
+| `M` | `scratch` | 2000 | 0.56936 | 0.29607 | 0.52887 | 0.46477 | 0.47480 |
+| `M` | `scratch` | 4000 | 0.55645 | 0.27807 | 0.52572 | 0.45341 | 0.46343 |
+| `M` | `scratch` | 8000 | 0.62635 | 0.35003 | 0.53016 | 0.50218 | 0.51343 |
+| `M` | `scratch` | 16000 | 0.56007 | 0.27449 | 0.52713 | 0.45390 | 0.46420 |
+| `M` | `scratch` | 32000 | 0.50417 | 0.22067 | 0.51224 | 0.41236 | 0.42177 |
 | `MB` | `cpt` | 1000 | 0.50359 | 0.27189 | 0.47575 | 0.41708 | 0.42546 |
 | `MB` | `cpt` | 2000 | 0.49666 | 0.25391 | 0.46924 | 0.40660 | 0.41535 |
 | `MB` | `cpt` | 4000 | 0.49154 | 0.23949 | 0.46422 | 0.39841 | 0.40747 |

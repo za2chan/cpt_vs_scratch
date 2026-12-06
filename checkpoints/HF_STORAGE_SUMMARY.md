@@ -1,6 +1,6 @@
 # HuggingFace Checkpoint Backup Storage Summary
 
-- Generated: **2026-11-30 21:56 KST**
+- Generated: **2026-12-06 20:41 KST**
 - Scope: 순수 모델 가중치(`model_N*.pth`)만 집계 (옵티마이저 상태 `*.pt`, `head.pth`, 중복 `model_N000000.pth` 제외)
 - `v3` (`final_retrain_v3`)는 이미 백업 완료로 별도 표기 (`tier=already_backed_up`).
 
@@ -16,7 +16,7 @@
 | `core` | `rq2_data_scaling_probe` | 24 | 3.39 | Small 고정 마스크 (`1/8`, `Full`) + `1/8` 64k 연장 |
 | `core` | `rq2_small` | 174 | 24.57 | Small 도메인 구성 (`M/B/MB` 3-seed + `R/RM/RB/RMB` 1-seed, 1k–64k) |
 | `core` | `small_data_scaling_125` | 36 | 5.08 | Small 12.5% 데이터 스케일링 3-seed (`A1`/`A2`, 1k–32k) |
-| `large_rq2` | `large_rq2` | 24 | 30.97 | Large 도메인 구성 완료분 (`B`/`MB` × `CPT`/`Scratch`, 1k–32k) |
+| `large_rq2` | `large_rq2` | 36 | 46.45 | Large 도메인 구성 완료분 (`B`/`MB`/`M` × `CPT`/`Scratch`, 1k–32k) |
 | `optional_aux` | `aux_huber_pilot` | 8 | 1.13 | 선택 보조 실험 |
 | `optional_aux` | `aux_layer_reuse_pilot` | 18 | 2.54 | 선택 보조 실험 |
 | `optional_aux` | `aux_rho1_filter` | 7 | 0.99 | 선택 보조 실험 |
@@ -28,8 +28,8 @@
 ## 2. 합계 및 예상 필요 공간
 
 - **Core 메인 전 예산 (`core`)**: **345 files / 99.29 GiB**
-- **Core + Large RQ2 (`core` + `large_rq2`)**: **369 files / 130.26 GiB**
-- **선택 보조 실험 (`optional_aux`)까지 전부 포함 시**: **+84 files / +11.86 GiB** → 총 **453 files / 142.12 GiB**
+- **Core + Large RQ2 (`core` + `large_rq2`)**: **381 files / 145.74 GiB**
+- **선택 보조 실험 (`optional_aux`)까지 전부 포함 시**: **+84 files / +11.86 GiB** → 총 **465 files / 157.61 GiB**
 
 ## 3. 업로드 실행 방법 (확인 후 실행)
 ```bash
