@@ -90,3 +90,10 @@ large_f0.125_scratch_lr3e-4_s0_N32000,large,0.125,scratch,3e-4,0,32000,samyang,m
 large_f0.125_scratch_lr3e-4_s0_N32000,large,0.125,scratch,3e-4,0,32000,sk_chemical,macro_f1,up,0.45806519862937617,0.024872911810177787,5,table7_linear_5seeds,large_data_scaling_125
 large_f0.125_scratch_lr3e-4_s0_N32000,large,0.125,scratch,3e-4,0,32000,tep,macro_f1,up,0.9982893669982633,0.0007476627415567272,5,table7_linear_5seeds,large_data_scaling_125
 large_f0.125_scratch_lr3e-4_s0_N32000,large,0.125,scratch,3e-4,0,32000,turning_chatter,chunk_fw,up,0.7118564056902109,0.025667019497058036,10,turning_chatter_q2,large_data_scaling_125
+large_f0.125_scratch_lr3e-4_s0_N64000,large,0.125,scratch,3e-4,0,64000,coal_fired_boiler,mse,down,0.39326383962481437,0.002706555401280096,5,table7_linear_5seeds,large_data_scaling_125
+large_f0.125_scratch_lr3e-4_s0_N64000,large,0.125,scratch,3e-4,0,64000,hydraulic_system,macro_f1,up,0.9861286340325351,0.0026919916317126834,5,table7_linear_5seeds,large_data_scaling_125
+large_f0.125_scratch_lr3e-4_s0_N64000,large,0.125,scratch,3e-4,0,64000,mcmaster,cell_macro_mae,down,3.5213636033028606,0.1967995356297099,3,mcmaster_loco_ridge,large_data_scaling_125
+large_f0.125_scratch_lr3e-4_s0_N64000,large,0.125,scratch,3e-4,0,64000,samyang,mse,down,0.8156706854991027,0.034336919417230154,5,table7_linear_5seeds,large_data_scaling_125
+large_f0.125_scratch_lr3e-4_s0_N64000,large,0.125,scratch,3e-4,0,64000,sk_chemical,macro_f1,up,0.46220142348524496,0.02353973325831815,5,table7_linear_5seeds,large_data_scaling_125
+large_f0.125_scratch_lr3e-4_s0_N64000,large,0.125,scratch,3e-4,0,64000,tep,macro_f1,up,0.9980231360026517,0.00037976037834149733,5,table7_linear_5seeds,large_data_scaling_125
+large_f0.125_scratch_lr3e-4_s0_N64000,large,0.125,scratch,3e-4,0,64000,turning_chatter,chunk_fw,up,0.7034432074334849,0.02441688442389679,10,turning_chatter_q2,large_data_scaling_125
