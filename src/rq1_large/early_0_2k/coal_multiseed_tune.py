@@ -16,7 +16,7 @@ import numpy as np  # noqa: E402
 import torch  # noqa: E402
 import eval_large_ckpt_fast as FE  # noqa: E402
 
-TASK = 'coal_fired_boiler'
+TASK = 'coal_fired_boiler'   # default; override with --task (Table-7 task)
 
 
 def jdump(path: Path, obj):
@@ -26,7 +26,8 @@ def jdump(path: Path, obj):
     tmp.replace(path)
 
 
-def run_one(label, checkpoint, size, out_root: Path, tune_seeds, target_bc):
+def run_one(label, checkpoint, size, out_root: Path, tune_seeds, target_bc, task=TASK):
+    TASK = task
     out = out_root / label / TASK
     if (out / 'summary.json').exists():
         print(f'SKIP {label} (done)', flush=True)
@@ -39,7 +40,8 @@ def run_one(label, checkpoint, size, out_root: Path, tune_seeds, target_bc):
     gpu, ext_secs, cache_bytes, ext_bs = FE.extract_table7_to_gpu(model, ds, kind, target_bc=target_bc, num_workers=0)
     del model
     torch.cuda.empty_cache()
-    nout = p['horizons'][TASK]
+    nout = meta['num_classes'] if kind == 'classification' else p['horizons'][TASK]
+    metric = 'macro_f1' if kind == 'classification' else 'mse'
     print(f'[{label}] extracted in {sum(ext_secs.values()):.1f}s ({cache_bytes/1024**3:.2f} GiB)', flush=True)
 
     t = p['tuning']
@@ -81,9 +83,9 @@ def run_one(label, checkpoint, size, out_root: Path, tune_seeds, target_bc):
         tm, _, pred, y = FE.evaluate_gpu(head, gpu['test'], kind, nout, return_arrays=True)
         res.append({'seed': seed, **{k: float(v) for k, v in tm.items() if isinstance(v, (int, float))},
                     'best_epoch': info['best_epoch'], 'val_score': info['val_score']})
-        print(f'  test s{seed} @ lr={sel["lr"]:g} bs={sel["batch_size"]}: mse {tm["mse"]:.5f}', flush=True)
+        print(f'  test s{seed} @ lr={sel["lr"]:g} bs={sel["batch_size"]}: {metric} {tm[metric]:.5f}', flush=True)
         del head
-    mses = [r['mse'] for r in res]
+    mses = [r[metric] for r in res]
     summary = {
         'label': label, 'checkpoint': checkpoint, 'size': size, 'task': TASK,
         'rule': f'argmax mean val over tune seeds {tune_seeds}',
@@ -91,7 +93,7 @@ def run_one(label, checkpoint, size, out_root: Path, tune_seeds, target_bc):
         'selected_val_mean': sel['val_mean'], 'selected_val_sd': sel['val_sd'], 'selected_best_epochs': sel['best_epochs'],
         'single_seed42_choice': {'lr': single['lr'], 'batch_size': single['batch_size'], 'val': single['val_score'],
                                  'best_epoch': single.get('best_epoch')} if single else None,
-        'test_mse_mean': float(np.mean(mses)), 'test_mse_sd': float(np.std(mses, ddof=1)),
+        'test_metric': metric, f'test_{metric}_mean': float(np.mean(mses)), f'test_{metric}_sd': float(np.std(mses, ddof=1)),
         'test_per_seed': res, 'grid_agg': agg,
         'minutes': (time.time() - t0) / 60,
     }
@@ -99,7 +101,7 @@ def run_one(label, checkpoint, size, out_root: Path, tune_seeds, target_bc):
     del gpu
     torch.cuda.empty_cache()
     print(f'[{label}] DONE sel lr={sel["lr"]:g}/{sel["batch_size"]} (seed42 rule: {summary["single_seed42_choice"]}) '
-          f'test mse {summary["test_mse_mean"]:.5f}±{summary["test_mse_sd"]:.5f} in {summary["minutes"]:.1f} min', flush=True)
+          f'test {metric} {summary[f"test_{metric}_mean"]:.5f}±{summary[f"test_{metric}_sd"]:.5f} in {summary["minutes"]:.1f} min', flush=True)
     return summary
 
 
@@ -109,13 +111,15 @@ def main():
     ap.add_argument('--out-root', required=True)
     ap.add_argument('--tune-seeds', type=int, nargs='+', default=[42, 43, 44])
     ap.add_argument('--target-bc', type=int, default=2048)
+    ap.add_argument('--task', default=TASK, help='Table-7 task (default coal_fired_boiler)')
     a = ap.parse_args()
     jobs = json.loads(Path(a.jobs).read_text())
     rows = []
     for j in jobs:
-        s = run_one(j['label'], j['checkpoint'], j['size'], Path(a.out_root), a.tune_seeds, a.target_bc)
+        s = run_one(j['label'], j['checkpoint'], j['size'], Path(a.out_root), a.tune_seeds, a.target_bc, a.task)
+        m = s.get('test_metric', 'mse')
         rows.append({k: s[k] for k in ('label', 'size', 'selected_lr', 'selected_batch_size', 'selected_val_mean',
-                                        'test_mse_mean', 'test_mse_sd')} | {
+                                        f'test_{m}_mean', f'test_{m}_sd')} | {
             'seed42_rule_lr': (s['single_seed42_choice'] or {}).get('lr'),
             'seed42_rule_bs': (s['single_seed42_choice'] or {}).get('batch_size')})
         import csv

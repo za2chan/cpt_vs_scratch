@@ -1,0 +1,2 @@
+label,size,selected_lr,selected_batch_size,selected_val_mean,test_mse_mean,test_mse_sd,seed42_rule_lr,seed42_rule_bs
+vanilla_large,large,1e-05,128,-0.532593434009249,0.42777829942161477,0.0007829950303331445,1e-05,128

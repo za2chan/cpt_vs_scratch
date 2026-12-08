@@ -1,0 +1,15 @@
+table,key,old,new
+rq1_large_per_checkpoint_7tasks.csv,"('large_cpt_lr1e-5_s0_N2000', 'coal_fired_boiler')",0.4243452630784324,0.41108728665374744
+rq1_large_per_checkpoint_7tasks.csv,"('large_cpt_lr1e-5_s0_N4000', 'coal_fired_boiler')",0.4307622003586048,0.4134174640420366
+rq1_large_per_checkpoint_7tasks.csv,"('large_cpt_lr1e-5_s0_N8000', 'coal_fired_boiler')",0.4274402036053317,0.4113651025860737
+rq1_large_per_checkpoint_7tasks.csv,"('large_cpt_lr1e-5_s0_N16000', 'coal_fired_boiler')",0.4298171549866388,0.4106961205326842
+rq1_large_per_checkpoint_7tasks.csv,"('large_cpt_lr1e-5_s0_N32000', 'coal_fired_boiler')",0.4243035881256148,0.4117816317226556
+rq1_large_per_checkpoint_7tasks.csv,"('large_cpt_lr1e-5_s0_N64000', 'coal_fired_boiler')",0.4202350491105598,0.40506518095585375
+rq1_large_per_checkpoint_7tasks.csv,"('v3_large', 'coal_fired_boiler')",0.4250611778874971,0.41367771265338316
+rq1_large_per_checkpoint_7tasks.csv,"('vanilla_large', 'coal_fired_boiler')",0.4678104274539767,0.42777829942161477
+rq2_large_per_checkpoint_7tasks.csv,"('large_rq2_B_cpt_lr3e-4_s0_N16000', 'coal_fired_boiler')",0.4243495726879366,0.4052404633402187
+rq2_large_per_checkpoint_7tasks.csv,"('large_rq2_B_cpt_lr3e-4_s0_N32000', 'coal_fired_boiler')",0.4264471298799401,0.4149069679010916
+rq2_large_per_checkpoint_7tasks.csv,"('large_rq2_M_cpt_lr3e-4_s0_N32000', 'hydraulic_system')",0.9831536612585946,0.9862216998785917
+v3_scaling/summary.csv,"('v3_large', 'coal_fired_boiler')",0.4250611778874971,0.41367771265338316
+v3_scaling/summary.csv,"('vanilla_large', 'coal_fired_boiler')",0.4678104274539767,0.42777829942161477
+layer_reuse/layer_reuse_pilot_N128000.csv,"('P1_reuse_embed_s0_N128000', 'coal_fired_boiler')",0.4335807089798916,0.422642640512341

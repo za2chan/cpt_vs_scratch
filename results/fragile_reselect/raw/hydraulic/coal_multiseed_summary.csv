@@ -1,0 +1,2 @@
+label,size,selected_lr,selected_batch_size,selected_val_mean,test_macro_f1_mean,test_macro_f1_sd,seed42_rule_lr,seed42_rule_bs
+large_rq2_M_cpt_lr3e-4_s0_N32000,large,0.01,64,0.9886942165324757,0.9862216998785917,0.0018921278462123668,0.05,128

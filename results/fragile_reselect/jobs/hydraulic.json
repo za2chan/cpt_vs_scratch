@@ -1,0 +1,7 @@
+[
+ {
+  "label": "large_rq2_M_cpt_lr3e-4_s0_N32000",
+  "checkpoint": "/mnt/workspace/jaechan_lee/project/cpt_vs_scratch/large_rq2/runs/large_rq2_M_cpt_lr3e-4_s0/models/model_N032000.pth",
+  "size": "large"
+ }
+]
