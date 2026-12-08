@@ -41,6 +41,13 @@ large_f0.125_cpt_lr3e-4_s0_N32000,large,0.125,cpt,3e-4,0,32000,samyang,mse,down,
 large_f0.125_cpt_lr3e-4_s0_N32000,large,0.125,cpt,3e-4,0,32000,sk_chemical,macro_f1,up,0.4657023522184782,0.024281607053595746,5,table7_linear_5seeds,large_data_scaling_125
 large_f0.125_cpt_lr3e-4_s0_N32000,large,0.125,cpt,3e-4,0,32000,tep,macro_f1,up,0.9992666264636684,0.0003566333682364087,5,table7_linear_5seeds,large_data_scaling_125
 large_f0.125_cpt_lr3e-4_s0_N32000,large,0.125,cpt,3e-4,0,32000,turning_chatter,chunk_fw,up,0.7064851837751812,0.03169659911132714,10,turning_chatter_q2,large_data_scaling_125
+large_f0.125_cpt_lr3e-4_s0_N64000,large,0.125,cpt,3e-4,0,64000,coal_fired_boiler,mse,down,0.3946753029738338,0.0016446864995225043,5,table7_linear_5seeds,large_data_scaling_125
+large_f0.125_cpt_lr3e-4_s0_N64000,large,0.125,cpt,3e-4,0,64000,hydraulic_system,macro_f1,up,0.9857596901457368,0.002640100968465848,5,table7_linear_5seeds,large_data_scaling_125
+large_f0.125_cpt_lr3e-4_s0_N64000,large,0.125,cpt,3e-4,0,64000,mcmaster,cell_macro_mae,down,3.383546727419603,0.19956000722612469,3,mcmaster_loco_ridge,large_data_scaling_125
+large_f0.125_cpt_lr3e-4_s0_N64000,large,0.125,cpt,3e-4,0,64000,samyang,mse,down,0.8065579623474806,0.004210633451530277,5,table7_linear_5seeds,large_data_scaling_125
+large_f0.125_cpt_lr3e-4_s0_N64000,large,0.125,cpt,3e-4,0,64000,sk_chemical,macro_f1,up,0.4499547705170002,0.025085037804331484,5,table7_linear_5seeds,large_data_scaling_125
+large_f0.125_cpt_lr3e-4_s0_N64000,large,0.125,cpt,3e-4,0,64000,tep,macro_f1,up,0.9971346390641254,0.0015245935539279802,5,table7_linear_5seeds,large_data_scaling_125
+large_f0.125_cpt_lr3e-4_s0_N64000,large,0.125,cpt,3e-4,0,64000,turning_chatter,chunk_fw,up,0.6992231718756974,0.03225115167876494,10,turning_chatter_q2,large_data_scaling_125
 large_f0.125_scratch_lr3e-4_s0_N1000,large,0.125,scratch,3e-4,0,1000,coal_fired_boiler,mse,down,0.45207981795953955,0.004428252723239429,5,table7_linear_5seeds,large_data_scaling_125
 large_f0.125_scratch_lr3e-4_s0_N1000,large,0.125,scratch,3e-4,0,1000,hydraulic_system,macro_f1,up,0.9750111734637235,0.002431419736876842,5,table7_linear_5seeds,large_data_scaling_125
 large_f0.125_scratch_lr3e-4_s0_N1000,large,0.125,scratch,3e-4,0,1000,mcmaster,cell_macro_mae,down,4.430831452175061,0.4867821268931152,3,mcmaster_loco_ridge,large_data_scaling_125
